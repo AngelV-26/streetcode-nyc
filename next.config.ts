@@ -23,6 +23,20 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  serverExternalPackages: ["mysql2"],
+  // Hostinger runs the scheduler from the deployed standalone directory.
+  // Include only its source and schema; never copy environment files.
+  outputFileTracingIncludes: {
+    "/api/internal/monitor": [
+      "./scripts/monitor-commutes.mjs",
+      "./scripts/migrate-commutes.mjs",
+      "./scripts/verify-mysql.mjs",
+      "./tests/mysql-store.integration.test.js",
+      "./lib/commutes/store.js",
+      "./lib/commutes/mysql-store.js",
+      "./migrations/001_commutes*.sql",
+    ],
+  },
   poweredByHeader: false,
   devIndicators: false,
   async headers() {

@@ -13,6 +13,7 @@ import {
   compareOptions,
 } from "../lib/commutes/model.js";
 import { checkCommute } from "../lib/commutes/check.js";
+import { alertsRecentlyChecked } from "../lib/commutes/alert-health.js";
 import { createStore } from "../lib/commutes/store.js";
 import { notificationFor, runMonitor } from "../lib/commutes/monitor.js";
 import {
@@ -205,7 +206,7 @@ test("recommendation requires five full minutes, fresh complete data and no matc
 const snapshot = {
   now: 1000,
   missing: [],
-  alerts: { timestamp: 1000, alerts: [advisory] },
+  alerts: { timestamp: 1000, fetchedAt: 1000000, alerts: [advisory] },
   available: [
     {
       timestamp: 1000,
@@ -236,6 +237,21 @@ test("partial feeds, old reference and stale alerts suppress route-switch recomm
     const result = await checkCommute(net, commute, snap);
     assert.equal(result.recommended, null);
     assert.equal(result.reason, "incomplete-data");
+  }
+});
+test("unchanged official advisories remain usable after a recent successful retrieval", async () => {
+  const unchanged = { ...snapshot.alerts, timestamp: 200 };
+  const result = await checkCommute(network, commute, { ...snapshot, alerts: unchanged });
+  assert.equal(result.alertsFresh, true);
+  assert.equal(result.advisories.length, 1);
+  assert.ok(notificationFor(commute, result, snapshot.now));
+  // A fresh HTTP check is not enough when the cache reports upstream failure.
+  for (const patch of [{ stale: true }, { fetchedAt: 819000 }, { fetchedAt: 1031000 }, { fetchedAt: null }, { timestamp: 1031 }]) {
+    const bad = { ...unchanged, ...patch };
+    assert.equal(alertsRecentlyChecked(bad, snapshot.now), false);
+    const unavailable = await checkCommute(network, commute, { ...snapshot, alerts: bad });
+    assert.equal(unavailable.recommended, null);
+    assert.equal(notificationFor(commute, unavailable, snapshot.now), null);
   }
 });
 test("notification never treats unavailable alerts as an all-clear or invents an incident", () => {
@@ -391,7 +407,7 @@ test("worker filters quiet hours, deduplicates and deletes expired push subscrip
       network,
       clock: () => Date.parse("2026-12-07T13:20:00Z"),
       snapshot: async () => ({
-        alerts: { timestamp: Date.parse("2026-12-07T13:20:00Z") / 1000 },
+        alerts: { timestamp: Date.parse("2026-12-07T13:20:00Z") / 1000, fetchedAt: Date.parse("2026-12-07T13:20:00Z"), alerts: [advisory] },
       }),
       check: async () => ({ alertsFresh: true, baseline: normal }),
       send: async () => {
@@ -483,7 +499,7 @@ test("missing trip direction conservatively retains a route advisory", () => {
   );
 });
 
-test("push worker ignores expired or foreign payloads and opens only same-origin journeys", async () => {
+test("push worker always displays a safe notice and never repeats expired route advice", async () => {
   const listeners = {};
   const shown = [];
   const opened = [];
@@ -519,16 +535,22 @@ test("push worker ignores expired or foreign payloads and opens only same-origin
   await emit({ expiresAt: now / 1000 - 1, url: "/commutes" });
   await emit({ expiresAt: now / 1000 + 60, url: "https://evil.example" });
   await emit({ expiresAt: now / 1000 + 60, url: "http://[" });
-  assert.equal(shown.length, 0);
+  await emit(null);
+  assert.equal(shown.length, 4);
+  for (const notice of shown) {
+    assert.equal(notice.title, "StreetCode NYC");
+    assert.match(notice.options.body, /fresh check/);
+    assert.equal(notice.options.data.url, "https://streetcode.example/commutes");
+  }
   await emit({
     expiresAt: now / 1000 + 60,
     url: "/commutes?open=sample",
     title: "MTA update",
   });
-  assert.equal(shown.length, 1);
+  assert.equal(shown.length, 5);
   let task;
   listeners.notificationclick({
-    notification: { close() {}, data: shown[0].options.data },
+    notification: { close() {}, data: shown[4].options.data },
     waitUntil: (p) => (task = p),
   });
   await task;

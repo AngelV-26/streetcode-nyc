@@ -1417,7 +1417,7 @@ export default function RegionalHome() {
             The project
           </a>
         </div>
-        <span className={styles.footerCode}>NYC / SC—2.4</span>
+        <span className={styles.footerCode}>NYC / SC—2.5</span>
       </footer>
     </div>
   );

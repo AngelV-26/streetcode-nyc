@@ -1,5 +1,24 @@
 # Changelog
 
+## 2.5.0 — 2027-01-01 · release verification pending
+
+### Saved-commute background alerts
+
+- Added MySQL/MariaDB persistence for the existing saved-commute monitor, alongside PostgreSQL, with parameterized queries, device ownership, unique subscription endpoints and a shared scheduler lease.
+- Added an idempotent MySQL schema and a private scheduler command suitable for a one-minute Hostinger cron. Included its scripts and schema in standalone build tracing.
+- Added iPhone/iPad Home Screen installation steps, explicit notification permission, bounded service-worker readiness, reconnect/retry guidance and a per-device test notification flow.
+- Corrected alert freshness checks: a recently fetched official advisory feed can remain valid when its publication timestamp has not changed. Failed, stale or invalid fetches cannot produce an all-clear.
+- Made expired or malformed push messages display a neutral request to refresh instead of silently dropping the push. Notification navigation remains restricted to StreetCode.
+- Clarified that saved commutes belong to this browser or installed app, with no login or automatic cross-device synchronization.
+
+### Scope and verification
+
+- Notifications match relevant official MTA advisories during saved subway commute windows. They do not predict incidents or guarantee avoiding a delay. Alternate-route savings use current arrival predictions for leaving now.
+- Regional boards, original 3D models, reported railroad positions and the existing subway planner remain part of the app. This release does not add railroad/bus commute alerts or a new geographic map.
+- Added regression tests for Apple installation/permission support, worker readiness, visible notification fallback, alert freshness, MySQL persistence and scheduler setup. Final full-suite, build, staging and production results are pending; historical 2.4 results below do not validate 2.5.
+- Physical iPhone/iPad opt-in and notification display require real-device verification after deployment; server acceptance alone is not proof of delivery.
+- Updated [notification setup](docs/COMMUTES_SETUP.md) and [start instructions](START_HERE.md). Added the [Live Map roadmap](docs/LIVE_MAP_ROADMAP.md) for geographic NYC mapping, train-following and a future bus pilot.
+
 ## 2.4.0 — 2026-12-31
 
 ### Live train explorer
