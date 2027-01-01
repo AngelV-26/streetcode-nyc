@@ -228,7 +228,7 @@
     },
     {
       "path": "docs/GITHUB_HOSTINGER_SYNC.md",
-      "sha256": "43ea6699af273f59342f393920b06e57d65131e2ccb130bf2b67d80820a79d53"
+      "sha256": "7c6b1824ec6bf6703fe7f80c65a58842918a66af45f1c23db9f5112119a3c4c6"
     },
     {
       "path": "docs/MAP_UPDATE.md",
@@ -353,6 +353,10 @@
     {
       "path": "docs/verification/2.4-final-tests.txt",
       "sha256": "c2098747d358582924e512aa75e8de2f6ff3ecbec4a999935219429f3c8bdb7e"
+    },
+    {
+      "path": "docs/verification/2.4-github-sync-baseline.json",
+      "sha256": "b7ab0e1214f2766dfeb17751f8c42882a9fc9e572c5edb11dc16ae6367008bbe"
     },
     {
       "path": "docs/verification/2.4-http-live.txt",
@@ -774,5 +778,6 @@
   "sourceRepository": "AngelV-26/streetcode-nyc",
   "originalRepository": "AMV9978/streetcode-nyc",
   "sourceBranch": "release/2.4-hostinger-sync",
-  "synchronizationStatus": "source-restored-on-release-branch"
+  "synchronizationStatus": "source-restored-on-release-branch",
+  "hostingMigrationStatus": "pending-hostinger-github-authorization"
 }

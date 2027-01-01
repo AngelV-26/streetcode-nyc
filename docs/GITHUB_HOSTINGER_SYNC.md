@@ -26,6 +26,16 @@ The saved `StreetCode_NYC_2.4_Source.zip` was recovered without changing its byt
 
 ## Status at source commit
 
+- GitHub write access verified by creating and updating `release/2.4-hostinger-sync`.
+- Complete release uploaded in commit `f33e1f7e5b41af8b35a0a70673fccf1712cf390a`; all 186 file hashes matched.
+- Pull request: https://github.com/AngelV-26/streetcode-nyc/pull/1
+- Validation: 155 tests, production build and TypeScript checks, 24 local HTTP checks and zero dependency-audit findings.
+- The existing production deployment passed 21 live HTTP checks before migration; receipt: `verification/2.4-github-sync-baseline.json`.
+- GitHub Actions were enabled on the fork. The inherited scheduled map-refresh workflow remains disabled until deliberately enabled.
+- Hostinger staging deployment did not start: its active Git installation could not find `AngelV-26/streetcode-nyc`. Authorize that repository in Hostinger before switching production. The original production app and its Git settings were not changed.
+- This is a hosting authorization blocker, not a failed application build.
+
+
 The original archive deployment remains the production baseline until the verified Git build is completed. Baseline: Hostinger build `01a2ceef-9982-7195-90b1-34d8ac73d0f8`, deployed from `streetcode-production-2.4.zip`. This record does not claim that a source commit alone completed deployment. Consult the deployment receipt added after verification and Hostinger's current deployment panel for the active source.
 
 The old uploaded archive is no longer available in the website document root. The recovered source package and synchronization branch preserve the 2.4 application for recovery; rebuilding still depends on hosting and package availability.
