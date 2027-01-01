@@ -1,199 +1,178 @@
-# StreetCode NYC
+# StreetCode NYC · 2.4
 
-**A live companion for the New York City subway.** StreetCode NYC brings real-time arrivals, trip planning, step-free routing, elevator status and service alerts for every station together on one page, and shows how classic graph algorithms behave on the live subway network.
-
-[![CI](https://github.com/AMV9978/streetcode-nyc/actions/workflows/ci.yml/badge.svg)](https://github.com/AMV9978/streetcode-nyc/actions/workflows/ci.yml)
-
-**Live site:** [streetcodenyc.angelovasquez.net](https://streetcodenyc.angelovasquez.net) · **Algorithms page:** [/algorithms](https://streetcodenyc.angelovasquez.net/algorithms)
+**New York, in motion.** StreetCode NYC brings subway, Long Island Rail Road and Metro-North departures into one regional rail table: an original 3D city, detailed train studies and practical station information for everyday riders.
 
 Team Project 13 for the NYU LeetCode BootCamp.
 
-![Trip planner showing a 20-minute trip from 14 St–Union Sq to Atlantic Av–Barclays Ctr on the Q train](docs/images/trip-planner.jpg)
+**Public app:** [streetcodenyc.angelovasquez.net](https://streetcodenyc.angelovasquez.net) · **Maintained fork:** [AngelV-26/streetcode-nyc](https://github.com/AngelV-26/streetcode-nyc) · **Original group repository:** [AMV9978/streetcode-nyc](https://github.com/AMV9978/streetcode-nyc)
 
-## Contents
+**Deployment status and repository migration:** see the [current GitHub–Hostinger synchronization record](docs/GITHUB_HOSTINGER_SYNC.md) for the verified branch, commit, build and remaining steps. Version 2.4.0 was first deployed from a source archive on December 31, 2026, in Hostinger build `01a2ceef-9982-7195-90b1-34d8ac73d0f8`. The personal fork is being synchronized with that release before Hostinger switches its source. The [release audit](docs/AUDIT_2_4.md) and other dated records describe their original checks; they are not claims about a later deployment.
 
-- [Why we built it](#why-we-built-it)
-- [Features](#features)
-- [How it works](#how-it-works)
-- [Algorithms](#algorithms)
-- [Getting started](#getting-started)
-- [Testing](#testing)
-- [API reference](#api-reference)
-- [Project structure](#project-structure)
-- [Deployment](#deployment)
-- [Data sources and limitations](#data-sources-and-limitations)
-- [Team](#team)
+![StreetCode NYC 2.4 — original Metro-North model and official departure predictions](docs/images/2.4/live-train.jpg)
 
-## Why we built it
+## What is new
 
-A rider standing at 14 St–Union Sq usually wants answers to four questions at once:
+The 2.4 release connects reported railroad locations to a useful rider view: choose a live train, inspect its original 3D model, see its next predicted stops, and open a stop’s departure board. A matching station departure can lead to that train when MTA supplies a fresh location. Train details retain the service date and start time, so repeated trip IDs cannot silently join the wrong journey. Slow requests now have bounded cancellation and recovery. The NYC mark, readable station boards and existing subway planner remain part of the experience.
 
-1. Which platform, and when is the next train?
-2. What is the fastest way to where I am going?
-3. Are the elevators working right now?
-4. Is a service change affecting my trip?
-
-StreetCode NYC answers all four in one visit, and always shows how fresh each answer is.
-
-## Features
+The homepage is now a regional experience. Switch between the subway, LIRR and Metro-North, search a station, save regular stops on this device, copy a station link and check official departure predictions. The illustrated city and train models can be inspected independently of the departure board, so a device that cannot display 3D can still show station information.
 
 | Feature | What it does |
 | --- | --- |
-| **Live arrivals** | Countdowns for every station, refreshed about every 30 seconds. Trains are labelled by destination ("L to 8 Av"), not only by direction. |
-| **Trip planner** | Finds the earliest predicted arrival in the next hour from the trains running right now, using the RAPTOR algorithm. It offers trade-offs such as "33 min, 1 change" or "44 min, no changes", and shows the service alerts that affect the trip. |
-| **Step-free trips** | Plans only through stations where MTA reports working ADA elevators. |
-| **Elevator status** | Lists working elevators and planned outages at each station. |
-| **Service updates** | Shows active and planned MTA alerts for a station and its lines. |
-| **Interactive subway map** | Lets you tap a station, filter by line, and drag or zoom. Track shapes come from MTA route geometry. |
-| **Algorithms on the live subway** | Races BFS, Dijkstra, A* and a fewest-changes search on a graph built from current train predictions, and animates each one exploring the map. |
-| **Countdown accuracy** | Scores what each countdown said 1, 3, 5, 10 and 20 minutes ahead against when the train actually arrived. |
-| **Clear "no trip" answers** | Explains why no trip was found: the trip needs the Staten Island Ferry, no trains are leaving that station, or the trip is longer than the one-hour live window. In the last case it gives a typical travel time instead. |
+| Regional departure boards | Separate subway, LIRR and Metro-North boards with source timestamps and clear unavailable-data states |
+| Illustrated rail table | An original 3D interpretation of central NYC with geographic station coordinates, material surfaces and orbit/zoom controls |
+| Train studies | Original subway and commuter-rail models for inspection; visual interpretations rather than exact engineering replicas |
+| Live train explorer | Select a reported LIRR or Metro-North train; see up to four upcoming stops in the interface, predicted times and supplied track information |
+| Reported railroad positions | Recent official vehicle coordinates where available; old positions are omitted, and movement between reports is not fabricated |
+| Your stops | Locally saved regional station shortcuts, with no account required |
+| Full subway companion | The existing interactive map, route planner, favorites, arrivals, service alerts and elevator information at `/subway` |
+| My commutes | Saved subway journeys and alternate-route comparisons at `/commutes`; optional notifications after server setup |
+| Algorithms | Educational subway graph-search comparisons at `/algorithms` |
 
-Riders can also save stations, share a link to a station, and find nearby stations by location. No account is needed; saved stations stay in the browser.
+## What is live — and what is illustrated
 
-<p align="center">
-  <img src="docs/images/arrivals.jpg" alt="Arrival board for the L platform at 14 St–Union Sq with live countdowns" width="420">
-</p>
+**Live:** departures come from official MTA GTFS-Realtime feeds. The regional page refreshes about every 30 seconds while visible. Railroad coordinates are reported positions, not proof of continuous GPS coverage: a train may have predictions but no recent location. Stale data is not presented as a fresh countdown. Upcoming-stop forecasts are the provider’s arrival/departure predictions, not a promise of an exact arrival time. No predicted GPS movement is generated between reports.
 
-## How it works
+**Illustrated:** the city is a stylized central-NYC model, not a complete street map or a surveyed building database. A model may be linked to a selected live trip, but it does not identify that train’s exact equipment or car configuration. Reported coordinates come from the feed; the model is a visual representation. Subway stop predictions do not establish exact underground positions, so the subway board does not invent GPS markers.
 
-```mermaid
-flowchart LR
-    A["MTA real-time feeds<br/>8 subway prediction feeds<br/>service alerts<br/>elevator status"] --> B["Next.js API routes<br/>decode GTFS-Realtime<br/>cache and coalesce<br/>rate-limit heavy routes"]
-    S["MTA static GTFS<br/>stations, transfers,<br/>route shapes"] -->|weekly refresh| B
-    B --> C["Browser<br/>arrivals, planner,<br/>map, algorithms"]
-```
+The station catalog covers each supported network beyond the city-model bounds. A station outside the model can still be searched and its departures checked.
 
-- **Feeds.** The server reads MTA's GTFS-Realtime feeds for train predictions, alerts and elevator outages. No MTA API key is needed.
-- **Caching.** Train data is cached for 25 seconds and concurrent requests share one upstream call. The live graph and elevator outages are cached for 60 seconds, and the elevator list for 6 hours. If MTA stops responding, the last good train data is served for up to 5 minutes, clearly marked as stale.
-- **Refresh.** The browser asks again about 30 seconds after each update completes, pauses while the tab is hidden, and backs off after errors.
-- **Static data.** A weekly GitHub Actions workflow downloads MTA's static GTFS, rebuilds the station catalog, transfers and map, runs the tests, and opens a pull request if anything changed.
+**Routing remains subway-only.** This release does not compute a combined subway–LIRR–Metro-North itinerary, compare railroad fares, or claim a best route across all three networks. Metro-North coverage follows its MTA feed; Port Jervis and Pascack Valley schedules are supplied through NJ TRANSIT and are not included.
 
-## Algorithms
+## Existing subway and commute features
 
-The [/algorithms](https://streetcodenyc.angelovasquez.net/algorithms) page builds a weighted graph of the whole subway from the trains MTA is predicting at that moment. Each edge uses the median ride time for that segment plus an expected wait of half the current gap between trains. Pick two stations and four algorithms run on the same graph.
+The full subway experience is preserved at `/subway`. Its journey planner uses current predictions to compare estimated arrival times and transfers, with a step-free option and relevant advisories. The educational graph algorithms remain available separately. Saved station keys and saved-commute keys are retained, so existing browser preferences are not deliberately reset by this update.
 
-| Algorithm | Optimizes | Time complexity |
-| --- | --- | --- |
-| Breadth-first search | Fewest hops | O(V + E) |
-| Dijkstra (binary min-heap) | Fewest minutes | O((V + E) log V) |
-| A* (admissible straight-line heuristic) | Fewest minutes, exploring fewer states | O((V + E) log V) worst case |
-| Fewest changes (lexicographic Dijkstra) | Train changes first, then minutes | O((V + E) log V) |
+At `/commutes`, riders can save regular subway journeys, choose days and departure times, and compare their usual lines with fresh alternatives. Estimated savings are conditional on the available predictions; a service alert does not predict an exact future delay duration.
 
-![Results table comparing the four algorithms on a trip from Times Sq to Atlantic Av](docs/images/algorithms.jpg)
+Saved commutes and in-app checks work without an account or database. **Background push notifications require PostgreSQL, the existing VAPID keys and a scheduler**, plus the rider's permission. This update does not provision these services, enable notifications automatically, or add railroad commute notifications. Keep configured production secrets and VAPID keys when redeploying. See [COMMUTES_SETUP.md](docs/COMMUTES_SETUP.md).
 
-**Why the search state is (station, line).** Staying on a train is free, but switching lines costs a transfer and a wait. A search that remembered only the station would merge those two situations and could return a route that is not actually the fastest.
+## Run locally
 
-**The trip planner uses RAPTOR.** Instead of average times, RAPTOR works on individual trains in rounds: round *k* finds the earliest arrival using at most *k* trains. The result is a set of trade-offs between speed and the number of changes. It is property-tested against an independent earliest-arrival search on 3,000 random networks.
+Use Node.js 24.x, or Node.js 22.x at version 22.13 or later. The package requires Node below 25.
 
-## Getting started
-
-**Requirements:** Node.js 22.13 or later (22.x or 24.x).
+Extract this release into a working directory, then run:
 
 ```sh
-git clone https://github.com/AMV9978/streetcode-nyc.git
-cd streetcode-nyc
 npm ci
-npm run dev        # development server at http://localhost:3000
+npm run dev
 ```
 
-For a production build:
+Open the development URL printed by Next.js, normally `http://localhost:3000`.
+
+To run the production build locally:
 
 ```sh
-npm run build      # production build and TypeScript check
-npm start          # serves http://localhost:3000
+npm run build
+npm start
 ```
 
-| Variable | Required | Purpose |
-| --- | --- | --- |
-| `MTA_FEED_BASE` | No | Points the server at a different MTA-compatible base URL, for example to replay a recorded snapshot in tests. Leave it unset in production. |
+No paid map service or map API key is required for the original scene. MTA feed reads do not require an API key. The optional notification configuration is documented in `.env.example`; never commit a file containing real secrets.
 
-## Testing
+## Test and maintain
 
 ```sh
-npm test               # 53 unit and property tests
-npm run test:smoke     # checks the local HTTP server
-npm run test:live      # also checks every live MTA feed
+npm test
+npm run build
 ```
 
-The tests cover feed decoding, caching and stale fallback, routing, RAPTOR, the live graph, countdown accuracy, elevator data and the rate limiter.
+With the application running locally:
 
-Every push runs the CI workflow, which installs dependencies, runs the tests, builds the app, runs the smoke test, and fails on any high or critical `npm audit` finding.
+```sh
+npm run test:smoke
+npm run test:live
+node scripts/regional-smoke.mjs http://localhost:3000 --require-live
+```
 
-## API reference
+The existing smoke scripts cover the subway app; the regional smoke script checks the additional contracts. Live checks require outbound access to MTA. A successful local build does not verify Hostinger's network access or future service availability. Final release validation belongs in the release documentation; historical validation files retain their original dates.
 
-All endpoints return JSON with `Cache-Control: no-store`.
+The static rail catalog can be rebuilt from official MTA GTFS archives:
+
+```sh
+python3 scripts/build-rail-data.py
+```
+
+Review and commit the generated catalog and trip metadata when MTA changes its timetable. Static data is descriptive; it is not used to fabricate live departures. The existing weekly GitHub workflow refreshes **subway** reference data by opening a pull request; it does not automatically refresh railroad data or merge changes.
+
+## Main APIs
 
 | Endpoint | Purpose |
 | --- | --- |
-| `GET /api/arrivals?feed=l[&stop=L03][&format=protobuf]` | Decoded feed. With `stop`, only that station's predictions. With `format=protobuf`, the raw bytes. |
-| `GET /api/alerts?format=json[&routes=L,4]` | Subway alerts, optionally filtered to specific lines |
-| `GET /api/journey?from=&to=&readyIn=3[&scope=complex][&stepFree=1]` | Trip options, search statistics, reason codes, a typical-time estimate and relevant alerts |
-| `GET /api/graph` | Live whole-network graph |
-| `GET /api/elevators?station=L03` | Elevators and outages at a station complex |
-| `GET /api/reliability[?route=L]` | Countdown accuracy summary |
+| `GET /api/region-subway?station=L03&direction=N` | Normalized subway board with independent freshness checks for all relevant feed groups |
+| `GET /api/rail?system=lirr&station=ID` | LIRR departures and recent reported vehicle positions |
+| `GET /api/rail?system=mnr&station=ID` | Metro-North departures and recent reported vehicle positions |
+| `GET /api/arrivals?feed=l&stop=L03` | Existing subway feed API; `format=protobuf` returns the raw feed |
+| `GET /api/alerts?format=json&routes=L,4` | Subway alerts; protobuf normalization is also supported |
+| `GET /api/journey?from=&to=&readyIn=3` | Subway trip options and relevant advisories |
+| `GET /api/elevators?station=L03` | Station elevator information |
+| `GET /api/graph` | Live subway graph for the educational views |
+| `GET /api/reliability` | In-memory countdown comparison summary |
+| `POST /api/commutes/check` | Saved subway trip checks and alternate-route comparisons |
+| `GET /api/commutes/config` | Notification setup readiness and scheduler heartbeat |
+| `GET/POST/DELETE /api/commutes/device` | Device-owned notification settings |
+| `POST /api/commutes/test` | Explicit notification test for the subscribed device |
+| `POST /api/internal/monitor` | Protected scheduler endpoint |
 
-`/api/journey` is limited to 30 requests a minute per client (burst of 15), and `/api/graph` to 20 (burst of 10). Over the limit, the server answers `429` with a `Retry-After` header.
+Rail station IDs are listed in `public/rail-data.json` and are scoped to their railroad. They must not be mixed with subway IDs or another railroad's IDs. Fresh feed results can legitimately contain no predictions. Cached failures and old predictions are identified explicitly rather than treated as an all-clear.
 
-## Project structure
+## Project organization
 
-```text
-app/
-  page.tsx                  Home page: arrivals, alerts, elevator status, accuracy
-  algorithms/page.tsx       Algorithms on the live subway
-  components/               JourneyPlanner, AlgorithmLab, LineBadge
-  api/                      arrivals, alerts, journey, graph, elevators, reliability
-lib/
-  transit/
-    raptor.js               RAPTOR trip search
-    journey.js              Independent search used as a test oracle
-    graph.js                Live graph builder: BFS, Dijkstra, A*, fewest changes
-    heap.js                 Binary min-heap
-    feed.js                 GTFS-Realtime decoder and feed allowlist
-    service.js              Upstream fetch, shared cache, stale fallback
-    elevators.js            MTA elevator data to step-free stations
-    reliability.js          Countdown accuracy tracker
-    routes.js               Line normalization (6X to 6) and alert relevance
-  http/limit.js             Token-bucket rate limiter
-scripts/build-map-data.py   Rebuilds the station catalog, transfers and map from MTA GTFS
-public/lab/                 The original 17-station teaching simulation
-tests/                      Unit and property tests
-.github/workflows/          CI and the weekly map-data refresh
-docs/                       Audit, validation records and deployment guide
-```
-
-## Deployment
-
-The site runs as a Node.js app on Hostinger using the Next.js preset.
-
-| Setting | Value |
+| Path | Responsibility |
 | --- | --- |
-| Node.js | 22.x or 24.x |
+| `app/components/regional/` | Regional interface, styles and 3D scene integration |
+| `lib/scene/` | Original city geometry and train models |
+| `lib/rail/` | Railroad catalog, GTFS-Realtime decoder and shared feed service |
+| `lib/regional-subway.js` | Normalized subway-board filtering and freshness rules |
+| `app/subway/page.tsx` | Preserved full subway companion |
+| `app/components/JourneyPlanner.tsx` | Subway station selection, map and journey presentation |
+| `lib/transit/` | Subway decoding, routing, alerts, elevator and reliability logic |
+| `app/commutes/` and `lib/commutes/` | Saved journeys, relevant alerts, comparisons and optional push delivery |
+| `public/rail-data.json` | Generated railroad station and display-geometry catalog |
+| `scripts/` | Data generation, smoke checks and notification maintenance |
+| `tests/` | Feed, routing, freshness, failure and notification tests |
+| `docs/` | Deployment instructions, decisions and dated validation records |
+
+## GitHub and Hostinger
+
+Development continues in [AngelV-26/streetcode-nyc](https://github.com/AngelV-26/streetcode-nyc), a fork of the original group repository. Keep changes on a review branch, run the tests and production build, then merge the reviewed changes into `main`. Once Hostinger is connected to this fork, pushes to its configured `main` branch trigger a build. A commit or upload alone does not prove that deployment succeeded.
+
+For this migration, synchronize the complete 2.4 source and verify a staging deployment before changing the existing public app's repository connection. Follow [GITHUB_HOSTINGER_SYNC.md](docs/GITHUB_HOSTINGER_SYNC.md) for the current status and exact deployment receipts. The [ZIP update guide](docs/UPDATE_2_4.md) remains useful for file placement and manual recovery; check its dated context before using older repository settings.
+
+| Hostinger setting | Value |
+| --- | --- |
+| Target repository after verified migration | `AngelV-26/streetcode-nyc` |
+| Framework preset | Next.js |
+| Production branch | `main` after the complete release is tested and merged |
+| Node.js | `24.x` |
 | Root directory | `./` |
-| Install | `npm ci` |
-| Build | `npm run build` |
-| Start | `npm start` |
-| Output | `.next` |
+| Package manager | `npm` |
+| Install command, if requested | `npm ci` |
+| Build command | `npm run build` |
+| Start command, if requested | `npm start` |
+| Output directory | `.next` |
 
-With auto-deploy on, pushing to `main` redeploys the site. Step-by-step instructions are in [docs/UPLOAD_GUIDE.md](docs/UPLOAD_GUIDE.md).
+The Node process uses the port provided by the host; do not hardcode a production port. Keep existing `APP_ORIGIN`, database, VAPID and scheduler settings when configured. No DNS change is needed to update the existing Hostinger application.
 
-## Data sources and limitations
+After deployment, verify the exact GitHub commit in Hostinger's completed build, the live `/release.json`, all three system boards, feed timestamps, `/subway`, `/commutes` and the scene on a real phone/iPad. Keep a tested source version available for recovery. GitHub stores the source; Hostinger's Node service runs the application. Do not upload dependencies, build output, private environment files or backup ZIPs to the repository.
 
-**Sources**
+## Source provenance and deployment status
 
-- [MTA real-time feeds](https://api.mta.info/) and [MTA developer resources](https://www.mta.info/developers)
-- [MTA static subway GTFS](https://rrgtfsfeeds.s3.amazonaws.com/gtfs_subway.zip)
+This 2.4 release starts from the recovered, verified saved **StreetCode_NYC_2.3_Audited.zip** (SHA-256 `90235bc9d61f302e7eea73c3874324adbc7b03604f99d308cc24ac407edf7f7a`). That release traces back through 2.2 to GitHub commit `d0d27f739dab8ec4cd465ac0d1ef810f4705a745`.
+
+The personal fork initially pointed to the same group commit. Its 2.4 synchronization uses the saved **StreetCode_NYC_2.4_Source.zip** (SHA-256 `3596408a54b3ed39598c1986f0661db09013df3e3cce1fdafb625f2b63fbb795`). All 103 files in the original production-source record matched when recovered. The migration preserves the application code, group attribution and repository history; documentation records the new source ownership and deployment lifecycle. `UPDATE_FILES.md` compares the release with the saved 2.3 archive, not with every possible remote branch.
+
+Hostinger completed the original source-archive deployment `01a2ceef-9982-7195-90b1-34d8ac73d0f8`. The public release marker, live feeds, headers, routing and pages were verified afterward. The application's source checksums are retained in `docs/verification/2.4-production-source.json`, with the original deployment record in `docs/verification/2.4-deployment.json`. Screenshots, reports and handoff documentation were finalized after that deployment. Read [the synchronization record](docs/GITHUB_HOSTINGER_SYNC.md) for subsequent GitHub and Hostinger verification rather than treating this historical archive receipt as the latest build.
+
+## Sources and limitations
+
+- [MTA developer resources](https://www.mta.info/developers) and [realtime feed portal](https://api.mta.info/)
+- [LIRR realtime feed](https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/lirr%2Fgtfs-lirr)
+- [Metro-North realtime feed](https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/mnr%2Fgtfs-mnr)
+- [LIRR static GTFS](https://rrgtfsfeeds.s3.amazonaws.com/gtfslirr.zip) and [Metro-North static GTFS](https://rrgtfsfeeds.s3.amazonaws.com/gtfsmnr.zip)
 - [GTFS-Realtime reference](https://gtfs.org/documentation/realtime/reference/)
 
-**Limitations**
+Predictions can change. Missing predictions do not prove that service has stopped. Subway accessibility is an approximation based on available elevator data, not a guarantee of a complete step-free path. Service advisories are shown but are not automatically converted into closed tracks. In-memory caches and reliability records reset when the process restarts; they are not shared across multiple server instances.
 
-- Arrival times are predictions, not guarantees. No prediction does not mean no service.
-- The planner covers the subway and Staten Island Railway only. It does not include buses, ferries or walking routes.
-- Step-free mode is an approximation. It counts a station when MTA lists an ADA elevator there and none of its non-redundant ADA elevators is out. It does not know which entrance or direction each elevator serves, and does not include stations that are accessible by ramp only.
-- Service alerts are shown, but are not turned into closed tracks in the planner.
-- Accuracy scores and caches are kept in memory. They reset when the server restarts and are not shared between server instances.
-
-The full code audit is in [docs/AUDIT-2026-11.md](docs/AUDIT-2026-11.md), and the release history is in [CHANGELOG.md](CHANGELOG.md).
+The visual concept takes inspiration from the usefulness of interactive train-following maps, including Subwaze. The scene and train models are original work; this release does not redistribute Subwaze source code or assets.
 
 ## Team
 
@@ -205,6 +184,4 @@ The full code audit is in [docs/AUDIT-2026-11.md](docs/AUDIT-2026-11.md), and th
 | Colin Stephenson |
 | Zhining Yu |
 
----
-
-StreetCode NYC is an independent student project. It is not affiliated with or endorsed by the Metropolitan Transportation Authority. For official service information, visit [mta.info](https://www.mta.info).
+StreetCode NYC is an independent student group project. It is not affiliated with or endorsed by the Metropolitan Transportation Authority. For official service information, visit [mta.info](https://www.mta.info).

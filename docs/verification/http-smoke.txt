@@ -1,0 +1,29 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> streetcode-nyc@2.3.0 test:smoke
+> node scripts/smoke.mjs
+
+PASS {"path":"/","status":200}
+PASS {"path":"/stations.json","status":200}
+PASS {"path":"/lab/index.html","status":200}
+PASS {"path":"/api/arrivals?feed=invalid","status":400}
+PASS {"path":"/api/alerts?format=invalid","status":400}
+PASS {"path":"/api/journey?from=invalid&to=L01","status":400}
+PASS {"path":"/api/journey?from=L01&to=L03&readyIn=100","status":400}
+PASS {"path":"/algorithms","status":200}
+PASS {"path":"/manifest.webmanifest","status":200}
+PASS {"path":"/robots.txt","status":200}
+PASS {"path":"/api/arrivals?feed=l&stop=<script>","status":400}
+PASS {"path":"/api/elevators?station=nope","status":400}
+PASS {"path":"/api/reliability?route=bad!","status":400}
+PASS {"path":"/","status":200}
+PASS {"path":"/subway-map.json","status":200}
+PASS {"path":"/commutes","status":200}
+PASS {"path":"/sw.js","status":200}
+PASS {"path":"/api/commutes/config","status":200}
+PASS {"path":"/api/commutes/device","status":200}
+PASS {"path":"/api/internal/monitor","status":401}
+PASS {"path":"/api/commutes/check","status":403}
+PASS {"path":"/api/commutes/check","status":400}
+PASS {"path":"/api/commutes/device","status":503}
+PASS {"path":"/api/commutes/test","status":400}

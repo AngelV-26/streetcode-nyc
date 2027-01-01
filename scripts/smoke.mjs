@@ -18,7 +18,17 @@ const server = spawn(
     "--port",
     port,
   ],
-  { stdio: ["ignore", "pipe", "pipe"] },
+  {
+    stdio: ["ignore", "pipe", "pipe"],
+    env: {
+      ...process.env,
+      APP_ORIGIN: base,
+      DATABASE_URL: "",
+      VAPID_PUBLIC_KEY: "",
+      VAPID_PRIVATE_KEY: "",
+      CRON_SECRET: "",
+    },
+  },
 );
 let logs = "";
 server.stdout.on("data", (data) => {
@@ -75,13 +85,18 @@ try {
   await check("/api/journey?from=L01&to=L03&readyIn=100", 400);
   await check("/algorithms", 200, (body) => assert.match(body, /algorithms/i));
   await check("/manifest.webmanifest", 200);
-  await check("/robots.txt", 200, (body) => assert.match(body, /Disallow: \/api\//));
+  await check("/robots.txt", 200, (body) =>
+    assert.match(body, /Disallow: \/api\//),
+  );
   await check("/api/arrivals?feed=l&stop=<script>", 400);
   await check("/api/elevators?station=nope", 400);
   await check("/api/reliability?route=bad!", 400);
   await check("/", 200, (_, response) => {
     assert.equal(response.headers.get("x-content-type-options"), "nosniff");
-    assert.match(response.headers.get("content-security-policy") || "", /frame-ancestors 'none'/);
+    assert.match(
+      response.headers.get("content-security-policy") || "",
+      /frame-ancestors 'none'/,
+    );
     assert.equal(response.headers.get("x-powered-by"), null);
   });
   await check("/subway-map.json", 200, (body) => {
@@ -89,7 +104,56 @@ try {
     assert.ok(body.routes.find((r) => r.id === "D" && r.color === "#EB6800"));
     assert.ok(body.land.length >= 5);
   });
+  await check("/commutes", 200, (body) =>
+    assert.match(body, /Your saved commutes/),
+  );
+  await check("/sw.js", 200, (body) => assert.match(body, /notificationclick/));
+  await check("/api/commutes/config", 200, (body) =>
+    assert.equal(body.available, false),
+  );
+  await check("/api/commutes/device", 200, (body) =>
+    assert.equal(body.subscribed, false),
+  );
+  async function post(path, body, expected, origin = base) {
+    const response = await fetch(base + path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Origin: origin },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(30000),
+    });
+    assert.equal(response.status, expected, path);
+    const data = await response.json();
+    results.push({ path, status: response.status });
+    console.log("PASS", JSON.stringify({ path, status: response.status }));
+    return data;
+  }
+  await post("/api/internal/monitor", {}, 401);
+  await post("/api/commutes/check", {}, 403, "https://unrelated.example");
+  await post("/api/commutes/check", {}, 400);
+  await post("/api/commutes/device", {}, 503);
+  await post("/api/commutes/test", {}, 400);
   if (live) {
+    const commute = await post(
+      "/api/commutes/check",
+      {
+        id: "smoke-trip-1",
+        name: "Sample trip",
+        from: "D17",
+        to: "R31",
+        days: [1],
+        departureTime: "08:30",
+        readyIn: 3,
+        preferredRoutes: ["D"],
+        enabled: false,
+        stepFree: false,
+      },
+      200,
+    );
+    assert.ok(Array.isArray(commute.alternatives));
+    assert.ok(Array.isArray(commute.advisories));
+    assert.ok(Number.isFinite(commute.checkedAt));
+    if (commute.recommended) assert.ok(commute.recommended.savingsMinutes >= 5);
+
     for (const feed of [
       "numbered",
       "ace",
@@ -117,10 +181,14 @@ try {
       assert.ok(body.arrivals.every((a) => a.stopId.startsWith("L03")));
     });
     await check("/api/arrivals?feed=l&format=protobuf", 200);
-    await check("/api/journey?from=127&to=235&readyIn=3&scope=complex", 200, (body) => {
-      assert.ok(Array.isArray(body.options));
-      assert.ok(body.stats && Number.isFinite(body.stats.tripsScanned));
-    });
+    await check(
+      "/api/journey?from=127&to=235&readyIn=3&scope=complex",
+      200,
+      (body) => {
+        assert.ok(Array.isArray(body.options));
+        assert.ok(body.stats && Number.isFinite(body.stats.tripsScanned));
+      },
+    );
     await check("/api/graph", 200, (body) => {
       assert.ok(body.edges.length > 100, "graph has edges");
     });

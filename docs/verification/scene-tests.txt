@@ -1,0 +1,16 @@
+✔ static scene coalesces changes and leaves no idle animation frame (1.310271ms)
+✔ animation continues only while requested and dispose cancels pending work (0.312131ms)
+✔ invalidation during rendering schedules exactly one next frame (0.252128ms)
+✔ normal short touch tap remains selectable (1.240388ms)
+✔ a pinch never selects a station when either finger is lifted (0.405975ms)
+✔ cancelled gestures, long press and drag returning to start are not taps (0.247592ms)
+✔ right mouse button does not accidentally select a station (0.188239ms)
+✔ drawing buffers remain within GPU dimension and pixel budgets (0.347175ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 259.755375

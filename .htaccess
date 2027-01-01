@@ -1,0 +1,6 @@
+# Hostinger appends its Passenger settings during deployment.
+# Deployment archives must never be downloadable from public_html.
+Options -Indexes
+<FilesMatch "[.](zip|tgz|tar|gz)$">
+  Require all denied
+</FilesMatch>
