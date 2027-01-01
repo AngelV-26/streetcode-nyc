@@ -1,0 +1,267 @@
+{
+  "startedAt": "2027-01-01T11:27:38.460863+00:00",
+  "checkedAt": "2027-01-01T11:28:47.243502+00:00",
+  "base": "https://streetcodenyc.angelovasquez.net",
+  "label": "Production after Git migration",
+  "scope": "read-only HTTP app and live feed checks; ordinary certificate-verifying HTTPS",
+  "passed": 21,
+  "total": 21,
+  "checks": [
+    {
+      "path": "/release.json?migrationVerification=2.4.0",
+      "expectedStatus": 200,
+      "status": 200,
+      "seconds": 4.39,
+      "version": "2.4.0",
+      "passed": true
+    },
+    {
+      "path": "/",
+      "expectedStatus": 200,
+      "status": 200,
+      "seconds": 3.0,
+      "appContent": true,
+      "securityHeaders": {
+        "content-security-policy": "frame-ancestors 'none'; object-src 'none'; base-uri 'self', upgrade-insecure-requests",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "DENY",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "strict-transport-security": "max-age=31536000; includeSubDomains",
+        "permissions-policy": "geolocation=(self), camera=(), microphone=(), payment=()"
+      },
+      "passed": true
+    },
+    {
+      "path": "/subway",
+      "expectedStatus": 200,
+      "status": 200,
+      "seconds": 2.93,
+      "appContent": true,
+      "passed": true
+    },
+    {
+      "path": "/commutes",
+      "expectedStatus": 200,
+      "status": 200,
+      "seconds": 2.96,
+      "appContent": true,
+      "passed": true
+    },
+    {
+      "path": "/streetcode-production-2.4.zip",
+      "expectedStatus": 404,
+      "status": 404,
+      "seconds": 2.86,
+      "passed": true
+    },
+    {
+      "path": "/review.html",
+      "expectedStatus": 404,
+      "status": 404,
+      "seconds": 2.82,
+      "passed": true
+    },
+    {
+      "path": "/api/commutes/config",
+      "expectedStatus": 200,
+      "status": 200,
+      "seconds": 2.6,
+      "configuration": {
+        "available": false,
+        "monitorRunning": false
+      },
+      "passed": true
+    },
+    {
+      "path": "/api/arrivals?feed=numbered",
+      "expectedStatus": 200,
+      "status": 200,
+      "seconds": 3.31,
+      "predictions": 1527,
+      "sourceTimestamp": 1798802876,
+      "stale": false,
+      "ageSeconds": 9.1,
+      "passed": true
+    },
+    {
+      "path": "/api/arrivals?feed=ace",
+      "expectedStatus": 200,
+      "status": 200,
+      "seconds": 3.24,
+      "predictions": 598,
+      "sourceTimestamp": 1798802885,
+      "stale": false,
+      "ageSeconds": 3.6,
+      "passed": true
+    },
+    {
+      "path": "/api/arrivals?feed=bdfm",
+      "expectedStatus": 200,
+      "status": 200,
+      "seconds": 4.85,
+      "predictions": 593,
+      "sourceTimestamp": 1798802891,
+      "stale": false,
+      "ageSeconds": 2.7,
+      "passed": true
+    },
+    {
+      "path": "/api/arrivals?feed=g",
+      "expectedStatus": 200,
+      "status": 200,
+      "seconds": 3.08,
+      "predictions": 127,
+      "sourceTimestamp": 1798802891,
+      "stale": false,
+      "ageSeconds": 6.0,
+      "passed": true
+    },
+    {
+      "path": "/api/arrivals?feed=jz",
+      "expectedStatus": 200,
+      "status": 200,
+      "seconds": 2.6,
+      "predictions": 203,
+      "sourceTimestamp": 1798802891,
+      "stale": false,
+      "ageSeconds": 8.9,
+      "passed": true
+    },
+    {
+      "path": "/api/arrivals?feed=l",
+      "expectedStatus": 200,
+      "status": 200,
+      "seconds": 2.96,
+      "predictions": 116,
+      "sourceTimestamp": 1798802897,
+      "stale": false,
+      "ageSeconds": 6.1,
+      "passed": true
+    },
+    {
+      "path": "/api/arrivals?feed=nqrw",
+      "expectedStatus": 200,
+      "status": 200,
+      "seconds": 3.04,
+      "predictions": 1021,
+      "sourceTimestamp": 1798802900,
+      "stale": false,
+      "ageSeconds": 6.4,
+      "passed": true
+    },
+    {
+      "path": "/api/arrivals?feed=si",
+      "expectedStatus": 200,
+      "status": 200,
+      "seconds": 2.43,
+      "predictions": 85,
+      "sourceTimestamp": 1798802901,
+      "stale": false,
+      "ageSeconds": 8.0,
+      "passed": true
+    },
+    {
+      "path": "/api/alerts?format=json",
+      "expectedStatus": 200,
+      "status": 200,
+      "seconds": 2.7,
+      "alerts": 199,
+      "sourceTimestamp": 1798802581,
+      "stale": false,
+      "passed": true
+    },
+    {
+      "path": "/api/alerts?format=protobuf",
+      "expectedStatus": 200,
+      "status": 200,
+      "seconds": 3.18,
+      "alerts": 199,
+      "sourceTimestamp": 1798802581,
+      "stale": false,
+      "passed": true
+    },
+    {
+      "path": "/api/journey?from=L03&to=L01&readyIn=3",
+      "expectedStatus": 200,
+      "status": 200,
+      "seconds": 2.31,
+      "found": true,
+      "feedsChecked": 8,
+      "keys": [
+        "stats",
+        "origins",
+        "destinations",
+        "found",
+        "legs",
+        "arrival",
+        "departure",
+        "transfers",
+        "options",
+        "from",
+        "to",
+        "scope",
+        "stepFree",
+        "accessAvailable",
+        "estimate",
+        "checkedAt",
+        "timestamp",
+        "missingFeeds",
+        "feedsChecked",
+        "advisories",
+        "alertsAvailable",
+        "horizonMinutes",
+        "boardingBufferSeconds",
+        "transferMinimumSeconds",
+        "algorithm"
+      ],
+      "passed": true
+    },
+    {
+      "path": "/api/region-subway?station=631&direction=N",
+      "expectedStatus": 200,
+      "status": 200,
+      "seconds": 2.33,
+      "system": "subway",
+      "dataStatus": "live",
+      "sourceTimestamp": 1798802913,
+      "departures": 8,
+      "reportedVehicles": 0,
+      "trainsWithNextStops": 0,
+      "ageSeconds": 7.6,
+      "passed": true
+    },
+    {
+      "path": "/api/rail?system=lirr&station=237",
+      "expectedStatus": 200,
+      "status": 200,
+      "seconds": 2.82,
+      "system": "lirr",
+      "dataStatus": "live",
+      "sourceTimestamp": 1798802921,
+      "departures": 12,
+      "reportedVehicles": 22,
+      "trainsWithNextStops": 21,
+      "ageSeconds": 2.6,
+      "passed": true
+    },
+    {
+      "path": "/api/rail?system=mnr&station=1",
+      "expectedStatus": 200,
+      "status": 200,
+      "seconds": 3.12,
+      "system": "mnr",
+      "dataStatus": "live",
+      "sourceTimestamp": 1798802905,
+      "departures": 11,
+      "reportedVehicles": 17,
+      "trainsWithNextStops": 14,
+      "ageSeconds": 22.0,
+      "passed": true
+    }
+  ],
+  "notes": [
+    "Repeated Content-Security-Policy headers are combined for validation.",
+    "MTA alert feed timestamps are retained but are not forced to arrival-feed cadence.",
+    "This HTTP verification does not claim physical-device or visual UI testing."
+  ]
+}

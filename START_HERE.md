@@ -4,12 +4,12 @@ This repository contains the complete source project. GitHub stores the source; 
 
 **Start with the [current GitHub–Hostinger synchronization record](docs/GITHUB_HOSTINGER_SYNC.md).** It records the verified source branch, commit, deployment and any remaining steps. The maintained fork is [AngelV-26/streetcode-nyc](https://github.com/AngelV-26/streetcode-nyc); [AMV9978/streetcode-nyc](https://github.com/AMV9978/streetcode-nyc) remains the original group repository.
 
-Version 2.4.0 was first deployed and verified on December 31, 2026, through a Hostinger source archive. The personal fork is being synchronized with that exact application source before changing the existing app's GitHub connection. Do not redeploy an older branch over the newer app.
+Version 2.4.0 was first deployed and verified on December 31, 2026, through a Hostinger source archive. The personal fork now contains that application source, and the existing Hostinger app deploys from its `main` branch. The first Git deployment passed 21 production HTTP checks after the same source tree passed 21 staging checks. The public address is unchanged. No additional ZIP upload is needed for this migration.
 
 1. Read the synchronization record and identify the current successful Hostinger build before making changes.
 2. Work on a review branch in `AngelV-26/streetcode-nyc`. Keep the original group credits and review any teammate changes.
 3. Run `npm ci`, `npm test`, `npm run build` and `npm run test:smoke`. Validate the candidate on staging before switching the production source.
-4. Merge the reviewed, complete release into the fork's `main`. Once Hostinger is connected to it, a push to that configured branch triggers a build.
+4. Merge the reviewed, complete release into the fork's `main`. A push to that configured branch triggers Hostinger to build and deploy it.
 5. Inspect Hostinger's build result and exact source commit. If an automatic deployment is already running, inspect it instead of starting another one.
 6. Confirm the live `/release.json` says `2.4.0`, then test the map, live-train details, all three departure boards, `/subway` and `/commutes`.
 

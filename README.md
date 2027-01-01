@@ -6,7 +6,7 @@ Team Project 13 for the NYU LeetCode BootCamp.
 
 **Public app:** [streetcodenyc.angelovasquez.net](https://streetcodenyc.angelovasquez.net) · **Maintained fork:** [AngelV-26/streetcode-nyc](https://github.com/AngelV-26/streetcode-nyc) · **Original group repository:** [AMV9978/streetcode-nyc](https://github.com/AMV9978/streetcode-nyc)
 
-**Deployment status and repository migration:** see the [current GitHub–Hostinger synchronization record](docs/GITHUB_HOSTINGER_SYNC.md) for the verified branch, commit, build and remaining steps. Version 2.4.0 was first deployed from a source archive on December 31, 2026, in Hostinger build `01a2ceef-9982-7195-90b1-34d8ac73d0f8`. The personal fork is being synchronized with that release before Hostinger switches its source. The [release audit](docs/AUDIT_2_4.md) and other dated records describe their original checks; they are not claims about a later deployment.
+**Version 2.4 is synchronized with the maintained fork and deployed through GitHub.** The existing Hostinger app now builds `AngelV-26/streetcode-nyc` → `main`. The first Git deployment passed 21 production HTTP checks after the same source tree passed 21 staging checks. See the [GitHub–Hostinger synchronization record](docs/GITHUB_HOSTINGER_SYNC.md) for the verified commits, builds and receipts. The [release audit](docs/AUDIT_2_4.md) and other dated records retain their original scope; subsequent deployments must be checked separately.
 
 ![StreetCode NYC 2.4 — original Metro-North model and official departure predictions](docs/images/2.4/live-train.jpg)
 
@@ -133,15 +133,15 @@ Rail station IDs are listed in `public/rail-data.json` and are scoped to their r
 
 ## GitHub and Hostinger
 
-Development continues in [AngelV-26/streetcode-nyc](https://github.com/AngelV-26/streetcode-nyc), a fork of the original group repository. Keep changes on a review branch, run the tests and production build, then merge the reviewed changes into `main`. Once Hostinger is connected to this fork, pushes to its configured `main` branch trigger a build. A commit or upload alone does not prove that deployment succeeded.
+Development continues in [AngelV-26/streetcode-nyc](https://github.com/AngelV-26/streetcode-nyc), a fork of the original group repository. Keep changes on a review branch, run the tests and production build, then merge the reviewed changes into `main`. Hostinger is connected to this fork, so pushes to its configured `main` branch trigger a build. A commit or upload alone does not prove that deployment succeeded.
 
-For this migration, synchronize the complete 2.4 source and verify a staging deployment before changing the existing public app's repository connection. Follow [GITHUB_HOSTINGER_SYNC.md](docs/GITHUB_HOSTINGER_SYNC.md) for the current status and exact deployment receipts. The [ZIP update guide](docs/UPDATE_2_4.md) remains useful for file placement and manual recovery; check its dated context before using older repository settings.
+The migration restored the complete 2.4 source, verified it on the existing staging site and then deployed the same source tree to the existing public app. Follow [GITHUB_HOSTINGER_SYNC.md](docs/GITHUB_HOSTINGER_SYNC.md) for the recorded builds and verification receipts. The [ZIP update guide](docs/UPDATE_2_4.md) remains useful for file placement and manual recovery; check its dated context before using older repository settings.
 
 | Hostinger setting | Value |
 | --- | --- |
-| Target repository after verified migration | `AngelV-26/streetcode-nyc` |
+| Repository | `AngelV-26/streetcode-nyc` |
 | Framework preset | Next.js |
-| Production branch | `main` after the complete release is tested and merged |
+| Production branch | `main` |
 | Node.js | `24.x` |
 | Root directory | `./` |
 | Package manager | `npm` |

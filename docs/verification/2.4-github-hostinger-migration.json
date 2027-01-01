@@ -1,0 +1,117 @@
+{
+  "version": "2.4.0",
+  "recordType": "first-verified-github-to-hostinger-migration",
+  "recordedDate": "2027-01-01",
+  "timezone": "America/New_York",
+  "maintainedRepository": "https://github.com/AngelV-26/streetcode-nyc",
+  "originalGroupRepository": "https://github.com/AMV9978/streetcode-nyc",
+  "pullRequest": "https://github.com/AngelV-26/streetcode-nyc/pull/1",
+  "production": {
+    "domain": "streetcodenyc.angelovasquez.net",
+    "buildId": "01a2d100-59a7-7a0c-b7b3-bf0229e651af",
+    "state": "completed",
+    "completedAt": "2027-01-01T11:27:11Z",
+    "source": {
+      "type": "git",
+      "repository": "AngelV-26/streetcode-nyc",
+      "branch": "main",
+      "commit": "0970fa54a96fb7dd3e9c5fe3f6e785d5daef3d5d",
+      "tree": "9535ebd769bfa3c87e624bf705698d83ca2db525"
+    },
+    "automaticDeployment": {
+      "enabled": true,
+      "branch": "main"
+    },
+    "buildSettings": {
+      "node_version": 24,
+      "app_type": "next",
+      "root_directory": null,
+      "output_directory": ".next",
+      "build_script": "build",
+      "entry_file": null,
+      "package_manager": "npm",
+      "runtime": "node"
+    }
+  },
+  "staging": {
+    "domain": "snowy-mediumseagreen-butterfly-74.hostingersite.com",
+    "buildId": "01a2d0fd-4f2e-7dc2-962c-ca46f482b01a",
+    "state": "completed",
+    "completedAt": "2027-01-01T11:24:00Z",
+    "source": {
+      "type": "git",
+      "repository": "AngelV-26/streetcode-nyc",
+      "branch": "release/2.4-hostinger-sync",
+      "commit": "22d167632d60643e2b2eebeb1d4f48be5bc5dddf",
+      "tree": "9535ebd769bfa3c87e624bf705698d83ca2db525"
+    },
+    "automaticDeployment": {
+      "enabled": true,
+      "branch": "release/2.4-hostinger-sync"
+    },
+    "buildSettings": {
+      "node_version": 24,
+      "app_type": "next",
+      "root_directory": null,
+      "output_directory": ".next",
+      "build_script": "build",
+      "entry_file": null,
+      "package_manager": "npm",
+      "runtime": "node"
+    }
+  },
+  "sourceIntegrity": {
+    "applicationFilesMatched": 103,
+    "record": "2.4-production-source.json",
+    "applicationCodeChangedForMigration": false,
+    "dependenciesChangedForMigration": false
+  },
+  "validation": {
+    "unitTests": 155,
+    "localHttpChecks": 24,
+    "productionBuild": "passed",
+    "typescript": "passed",
+    "dependencyAuditFindings": 0,
+    "githubActions": "https://github.com/AngelV-26/streetcode-nyc/actions/runs/53125455586",
+    "baselineHttp": {
+      "passed": 21,
+      "total": 21,
+      "receipt": "2.4-github-sync-baseline.json"
+    },
+    "stagingHttp": {
+      "passed": 21,
+      "total": 21,
+      "receipt": "2.4-github-sync-staging.json"
+    },
+    "productionHttp": {
+      "passed": 21,
+      "total": 21,
+      "receipt": "2.4-github-sync-production.json"
+    }
+  },
+  "browserVerification": {
+    "staging": "Selected a reported LIRR train, inspected next-stop details and rendered its 3D train model.",
+    "production": "Selected reported Metro-North train 9602, verified Grand Central prediction and supplied track, and rendered its 3D model alongside live departures.",
+    "environment": "Desktop cloud browser",
+    "physicalIOS": "not tested during migration",
+    "hardwareFPS": "not measured"
+  },
+  "preserved": {
+    "publicAddress": true,
+    "applicationCode": true,
+    "groupCredits": true,
+    "repositoryHistory": true,
+    "otherHostingerWebsites": true,
+    "dns": true
+  },
+  "limitations": [
+    "This receipt records the first verified Git deployments. Later documentation commits or app updates can create newer Hostinger builds; consult Hostinger for the current build and commit.",
+    "Live MTA predictions may change and checks do not guarantee future availability.",
+    "Background push notifications remain unconfigured.",
+    "The 3D model illustrates a network train style; it does not identify a specific train's exact equipment."
+  ],
+  "historicalArchiveDeployment": {
+    "buildId": "01a2ceef-9982-7195-90b1-34d8ac73d0f8",
+    "receipt": "2.4-deployment.json"
+  }
+}

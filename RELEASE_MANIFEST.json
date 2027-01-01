@@ -6,9 +6,9 @@
   "baseCommit": "d0d27f739dab8ec4cd465ac0d1ef810f4705a745",
   "githubUpdated": true,
   "deployed": true,
-  "deploymentId": "01a2ceef-9982-7195-90b1-34d8ac73d0f8",
+  "deploymentId": "01a2d100-59a7-7a0c-b7b3-bf0229e651af",
   "deploymentUrl": "https://streetcodenyc.angelovasquez.net/",
-  "deploymentSource": "archive",
+  "deploymentSource": "git",
   "gitAutoDeploymentEnabled": true,
   "validation": {
     "testsPassed": 155,
@@ -24,9 +24,10 @@
     "backgroundPush": "not configured"
   },
   "notes": [
-    "The release branch restores 2.4 source in the personal fork. The deployment fields below retain the verified December 31 archive baseline; see docs/GITHUB_HOSTINGER_SYNC.md for the later Git migration receipt.",
+    "Version 2.4 was restored in the personal fork and deployed to the existing Hostinger app. Deployment fields record the first verified Git build, not a promise that it remains the latest; see docs/GITHUB_HOSTINGER_SYNC.md.",
     "All 103 files in docs/verification/2.4-production-source.json match the previously deployed application. Migration changes affect documentation and release bookkeeping only.",
     "Files present only in the original GitHub repository are preserved separately; this manifest lists the restored release package and migration documentation.",
+    "Validation below retains the original 2.4 audit scope; current migration checks are separately recorded in migrationValidation and the migration receipt.",
     "This manifest excludes its own checksum."
   ],
   "files": [
@@ -60,11 +61,11 @@
     },
     {
       "path": "README.md",
-      "sha256": "7adf4a1efb2b198235be871ebe9d7de011aa5b1d1cf1b7f73199341dc4ac4853"
+      "sha256": "fb86579b294fc619bed889f86149efcd0d7b315369109a3872de5d106dd7b147"
     },
     {
       "path": "START_HERE.md",
-      "sha256": "6e705cee79d361eb60ae393cc6321ed52b3bd2eb7d6b68c1f7048437addf00d4"
+      "sha256": "95c4bd033417341b8ad898b08063f7822b69e8157410675e1b8404030f98cc94"
     },
     {
       "path": "UPDATE_FILES.md",
@@ -228,7 +229,7 @@
     },
     {
       "path": "docs/GITHUB_HOSTINGER_SYNC.md",
-      "sha256": "7c6b1824ec6bf6703fe7f80c65a58842918a66af45f1c23db9f5112119a3c4c6"
+      "sha256": "91874af7ebe59153d085bf8ac020c14f0d5813f769a77c8fe598a4e750ad658a"
     },
     {
       "path": "docs/MAP_UPDATE.md",
@@ -355,8 +356,20 @@
       "sha256": "c2098747d358582924e512aa75e8de2f6ff3ecbec4a999935219429f3c8bdb7e"
     },
     {
+      "path": "docs/verification/2.4-github-hostinger-migration.json",
+      "sha256": "4c8a45ceffe09352cec88f10dbc190bd2b2fd8f6f7862f976f90d94b3840d16b"
+    },
+    {
       "path": "docs/verification/2.4-github-sync-baseline.json",
       "sha256": "b7ab0e1214f2766dfeb17751f8c42882a9fc9e572c5edb11dc16ae6367008bbe"
+    },
+    {
+      "path": "docs/verification/2.4-github-sync-production.json",
+      "sha256": "f1fe1afdd1ef56e944c62912e56c1ab13538a9d5823e4bf1d13b530028f45bba"
+    },
+    {
+      "path": "docs/verification/2.4-github-sync-staging.json",
+      "sha256": "9ca3481c07358b13e213cd217b8b678f045f714a5021861e858021adcaf082e4"
     },
     {
       "path": "docs/verification/2.4-http-live.txt",
@@ -777,7 +790,23 @@
   ],
   "sourceRepository": "AngelV-26/streetcode-nyc",
   "originalRepository": "AMV9978/streetcode-nyc",
-  "sourceBranch": "release/2.4-hostinger-sync",
-  "synchronizationStatus": "source-restored-on-release-branch",
-  "hostingMigrationStatus": "pending-hostinger-github-authorization"
+  "sourceBranch": "main",
+  "synchronizationStatus": "complete",
+  "hostingMigrationStatus": "verified",
+  "deploymentRecordScope": "first-verified-git-deployment",
+  "deploymentVerifiedAt": "2027-01-01T11:28:47.243502Z",
+  "migrationReceipt": "docs/verification/2.4-github-hostinger-migration.json",
+  "historicalArchiveDeployment": {
+    "buildId": "01a2ceef-9982-7195-90b1-34d8ac73d0f8",
+    "receipt": "docs/verification/2.4-deployment.json"
+  },
+  "migrationValidation": {
+    "baselineHttp": 21,
+    "stagingHttp": 21,
+    "productionHttp": 21,
+    "applicationSourceFilesMatched": 103,
+    "physicalIOS": "not tested during migration",
+    "backgroundPush": "not configured"
+  },
+  "deploymentCompletedAt": "2027-01-01T11:27:11Z"
 }
