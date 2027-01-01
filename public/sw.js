@@ -1,19 +1,29 @@
 /* Push-only worker: never cache live predictions or API responses. */
+self.addEventListener("install", (event) => {
+  event.waitUntil(self.skipWaiting());
+});
+self.addEventListener("activate", (event) => {
+  event.waitUntil(self.clients.claim());
+});
 self.addEventListener("push", (event) => {
-  let data;
+  // Every received push must display a notification on Apple devices. Dropping
+  // expired pushes silently can revoke a subscription. Never show stale timing:
+  // use a neutral invitation to check current information instead.
+  const fallback = {
+    title: "StreetCode NYC",
+    body: "Your commute update needs a fresh check. Open StreetCode for the latest MTA information.",
+    tag: "streetcode-refresh",
+    url: "/commutes",
+  };
+  let data = fallback;
   try {
-    data = event.data?.json();
-  } catch {
-    return;
-  }
-  if (!data || !data.expiresAt || data.expiresAt * 1000 < Date.now()) return;
-  let url;
-  try {
-    url = new URL(data.url || "/commutes", self.location.origin);
-  } catch {
-    return;
-  }
-  if (url.origin !== self.location.origin) return;
+    const candidate = event.data?.json();
+    const url = new URL(candidate?.url || "/commutes", self.location.origin);
+    if (Number.isFinite(candidate?.expiresAt) && candidate.expiresAt * 1000 >= Date.now() &&
+        url.origin === self.location.origin && url.pathname === "/commutes")
+      data = { ...candidate, url: url.href };
+  } catch { /* Invalid payloads receive the same safe, visible fallback. */ }
+  const url = new URL(data.url, self.location.origin);
   event.waitUntil(
     self.registration.showNotification(
       String(data.title || "StreetCode NYC").slice(0, 100),

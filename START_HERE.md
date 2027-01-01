@@ -1,24 +1,40 @@
-# StreetCode NYC 2.4
+# StreetCode NYC 2.5
 
-This repository contains the complete source project. GitHub stores the source; Hostinger builds and runs the public app. An upload or commit alone does not prove that deployment succeeded.
+This repository contains the complete source project. GitHub stores the source; Hostinger builds and runs the public app. A commit alone does not prove that deployment succeeded.
 
-**Start with the [current GitHub–Hostinger synchronization record](docs/GITHUB_HOSTINGER_SYNC.md).** It records the verified source branch, commit, deployment and any remaining steps. The maintained fork is [AngelV-26/streetcode-nyc](https://github.com/AngelV-26/streetcode-nyc); [AMV9978/streetcode-nyc](https://github.com/AMV9978/streetcode-nyc) remains the original group repository.
+**2.5 release verification and production rollout are pending.** This update prepares saved-commute background notifications, Hostinger MySQL storage and clearer iPhone/iPad setup. It preserves the regional homepage, original 3D models, live railroad explorer and subway planner. The [Live Map roadmap](docs/LIVE_MAP_ROADMAP.md) describes future geographic-map and bus work separately.
 
-Version 2.4.0 was first deployed and verified on December 31, 2026, through a Hostinger source archive. The personal fork now contains that application source, and the existing Hostinger app deploys from its `main` branch. The first Git deployment passed 21 production HTTP checks after the same source tree passed 21 staging checks. The public address is unchanged. No additional ZIP upload is needed for this migration.
+## Start in the correct repository
 
-1. Read the synchronization record and identify the current successful Hostinger build before making changes.
-2. Work on a review branch in `AngelV-26/streetcode-nyc`. Keep the original group credits and review any teammate changes.
-3. Run `npm ci`, `npm test`, `npm run build` and `npm run test:smoke`. Validate the candidate on staging before switching the production source.
-4. Merge the reviewed, complete release into the fork's `main`. A push to that configured branch triggers Hostinger to build and deploy it.
-5. Inspect Hostinger's build result and exact source commit. If an automatic deployment is already running, inspect it instead of starting another one.
-6. Confirm the live `/release.json` says `2.4.0`, then test the map, live-train details, all three departure boards, `/subway` and `/commutes`.
+The maintained fork is [AngelV-26/streetcode-nyc](https://github.com/AngelV-26/streetcode-nyc). [AMV9978/streetcode-nyc](https://github.com/AMV9978/streetcode-nyc) remains the original group repository. Preserve the team attribution and review teammate changes before merging.
 
-If recovering from a ZIP, read [the detailed file-placement guide](docs/UPDATE_2_4.md). Extract it and copy its **contents** into the project root containing `package.json`, `app`, `lib` and `public`. Merge matching folders and replace the intended files on a review branch. Do not create an enclosing release folder or treat an older guide's repository target as the current deployment configuration.
+The existing Hostinger app deploys the maintained fork’s `main` branch to [streetcodenyc.angelovasquez.net](https://streetcodenyc.angelovasquez.net). Keep that app, domain and existing environment values. Do not create a replacement website or overwrite its environment settings just to update source.
 
-[UPDATE_FILES.md](UPDATE_FILES.md) describes changed paths against the saved 2.3 release. Historical 2.3 audit documents are retained as historical evidence.
+The [GitHub–Hostinger synchronization record](docs/GITHUB_HOSTINGER_SYNC.md) records the previously verified 2.4 migration and its test receipts. Those are historical results; they do not establish that 2.5 is deployed.
 
-Include `lib`, package files, tests, scripts and documentation as well as `app` and `public`. Never upload `node_modules`, `.next`, `.git`, private environment files, credentials, or backup ZIPs into the repository.
+## Release and verify 2.5
 
-No source files from the saved 2.3 package need to be deleted for this update. Do not delete existing folders before copying, and do not remove extra remote files merely because the ZIP does not contain them. Review newer group changes first.
+1. Identify the currently successful Hostinger build and keep its source revision available for recovery.
+2. Work on a review branch in the maintained fork. Include the full release: `app`, `public`, `lib`, `scripts`, `migrations`, tests, documentation, package files and configuration.
+3. Run `npm ci`, `npm test` and `npm run build`. Run the smoke scripts against the running candidate. Use a separate staging database for MySQL integration tests; never point those tests at production.
+4. Follow [COMMUTES_SETUP.md](docs/COMMUTES_SETUP.md) to configure the app-specific database, existing VAPID keys and private one-minute Hostinger scheduler. Preserve existing production secrets. Verify these on staging before production.
+5. Merge the reviewed release into the fork’s `main`. Hostinger should build that commit. If a deployment is already running, inspect it instead of starting a duplicate.
+6. Inspect the completed build and exact source commit. Confirm `/release.json` reports `2.5.0`; check the regional boards, live-train details, `/subway` and `/commutes`.
+7. Check `/api/commutes/config`. `available: true` means notification configuration and database access are ready; `monitorRunning: true` means the background heartbeat is recent. Review any feed or delivery warning on **My commutes**.
+8. On a physical iPhone and iPad, install the Home Screen app, save a commute there, enable notifications with a button tap, and use **Send a test**. Confirm it appears outside the app and opens StreetCode. Repeat on each device. A successful server response is not proof of display on a phone.
 
-Live railroad models represent fresh reported positions. Their next-stop times are MTA predictions. Subway locations are not invented, and background push is not configured by installing this update.
+The one-minute scheduler checks official advisories during each saved subway commute’s selected days and time window. It does not predict incidents, guarantee a faster arrival or add railroad/bus commute alerts. There is no account or cross-device synchronization. See the setup guide for privacy, rate limits and failure recovery.
+
+## If you are updating from a ZIP
+
+Use GitHub Desktop or a local checkout for a complete release. Read the [detailed file-placement guide](docs/UPDATE_2_4.md) for extraction and folder placement, but treat its version and repository history as dated context.
+
+1. Extract the ZIP to a temporary folder and open the folder containing `package.json`, `app`, `lib` and `public`.
+2. Open your checked-out repository on the review branch. Copy the extracted folder’s **contents** into this repository root, preserving the same relative paths. Merge matching folders and replace only the intended files.
+3. Do not upload the ZIP itself, create an enclosing release folder, or upload only `app` and `public`. Existing paths are updated; they do not create a second app when placed correctly.
+4. Review the Git diff before committing. Do not delete extra remote files simply because they are absent from the ZIP. Preserve newer group changes and private host settings.
+5. Commit the complete change, push the review branch, then follow the release checks above before merging to `main`.
+
+Never commit `node_modules`, `.next`, `.git`, private environment files, credentials or backup ZIPs. [UPDATE_FILES.md](UPDATE_FILES.md) describes the historical 2.4-versus-2.3 changes, not a current 2.5 upload manifest.
+
+Live railroad models represent fresh reported positions; next-stop times are MTA predictions. Subway locations are not invented. The new geographic Live Map and bus models are roadmap work, not a claim about this release.

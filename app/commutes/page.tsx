@@ -4,7 +4,7 @@ import { StationField, placesFrom } from "../components/JourneyPlanner";
 import Badge from "../components/LineBadge";
 import { requestJSON } from "../../lib/client/request.js";
 import { validateCommute } from "../../lib/commutes/model.js";
-import { loadCommuteContext, readLocalCommutes } from "../../lib/commutes/client-state.js";
+import { loadCommuteContext, readLocalCommutes, notificationSupport, preparePushWorker } from "../../lib/commutes/client-state.js";
 
 type Commute = {
   id: string;
@@ -115,7 +115,11 @@ export default function Commutes() {
     [subscribed, setSubscribed] = useState(false),
     [permission, setPermission] = useState("default"),
     [supported, setSupported] = useState(false),
-    [homeScreen, setHomeScreen] = useState(true);
+    [homeScreen, setHomeScreen] = useState(true),
+    [appleMobile, setAppleMobile] = useState(false),
+    [workerReady, setWorkerReady] = useState(false),
+    [workerError, setWorkerError] = useState(""),
+    [browserSubscribed, setBrowserSubscribed] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false),
     [loaded, setLoaded] = useState(false),
     [deviceReady, setDeviceReady] = useState(false),
@@ -127,7 +131,8 @@ export default function Commutes() {
     [now, setNow] = useState(0),
     [retry, setRetry] = useState(0);
   const request = useRef<AbortController | null>(null),
-    runId = useRef(0);
+    runId = useRef(0),
+    pushWorker = useRef<ServiceWorkerRegistration | null>(null);
   const places = useMemo(() => (network ? placesFrom(network) : []), [network]);
   const placeOf = (id: string) =>
     places.find(
@@ -141,21 +146,22 @@ export default function Commutes() {
     setError("");
     setLoaded(false);
     setDeviceReady(false);
-    setSupported(
-      "serviceWorker" in navigator &&
-        "PushManager" in window &&
-        "Notification" in window,
-    );
+    const capabilities = notificationSupport({
+      userAgent: navigator.userAgent,
+      platform: navigator.platform,
+      maxTouchPoints: navigator.maxTouchPoints,
+      standalone: matchMedia("(display-mode: standalone)").matches ||
+        (navigator as Navigator & { standalone?: boolean }).standalone === true,
+      secure: window.isSecureContext,
+      serviceWorker: "serviceWorker" in navigator,
+      pushManager: "PushManager" in window,
+      notification: "Notification" in window,
+    });
+    setSupported(capabilities.supported);
+    setAppleMobile(capabilities.appleMobile);
+    setHomeScreen(capabilities.homeScreen);
     setPermission(
       "Notification" in window ? Notification.permission : "unsupported",
-    );
-    const ios =
-      /iPhone|iPad|iPod/.test(navigator.userAgent) ||
-      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-    setHomeScreen(
-      !ios ||
-        matchMedia("(display-mode: standalone)").matches ||
-        (navigator as Navigator & { standalone?: boolean }).standalone === true,
     );
     loadCommuteContext(api, abort.signal)
       .then(({ network: net, config: cfg, device, deviceReady: ready }) => {
@@ -225,6 +231,22 @@ export default function Commutes() {
     };
   }, [retry]);
   useEffect(() => {
+    if (!supported || !homeScreen) return;
+    let alive = true;
+    setWorkerReady(false);
+    setWorkerError("");
+    preparePushWorker(navigator.serviceWorker)
+      .then(async (registration: ServiceWorkerRegistration) => {
+        const subscription = await registration.pushManager.getSubscription();
+        if (!alive) return;
+        pushWorker.current = registration;
+        setWorkerReady(true);
+        setBrowserSubscribed(!!subscription);
+      })
+      .catch((e: Error) => { if (alive) setWorkerError(e.message); });
+    return () => { alive = false; };
+  }, [supported, homeScreen, retry]);
+  useEffect(() => {
     setNow(Date.now() / 1000);
     const t = setInterval(() => setNow(Date.now() / 1000), 10000);
     return () => clearInterval(t);
@@ -253,6 +275,12 @@ export default function Commutes() {
         setPermission(
           "Notification" in window ? Notification.permission : "unsupported",
         );
+      if (!abort.signal.aborted && pushWorker.current) {
+        try {
+          const subscription = await pushWorker.current.pushManager.getSubscription();
+          if (!abort.signal.aborted) setBrowserSubscribed(!!subscription);
+        } catch { /* A later retry can recover the browser's subscription state. */ }
+      }
     }
     const timer = setInterval(refreshHealth, 60000);
     document.addEventListener("visibilitychange", refreshHealth);
@@ -382,7 +410,7 @@ export default function Commutes() {
     }
   }
   async function enable() {
-    if (!config?.publicKey) return;
+    if (!config?.publicKey || !pushWorker.current || !workerReady) return;
     setBusy(true);
     setError("");
     try {
@@ -393,10 +421,16 @@ export default function Commutes() {
         throw Error(
           "Notifications weren’t allowed. You can still save commutes and check routes here.",
         );
-      const reg = await navigator.serviceWorker.register("/sw.js");
-      await navigator.serviceWorker.ready;
-      const subscription =
-        (await reg.pushManager.getSubscription()) ||
+      const reg = pushWorker.current;
+      let existing = await reg.pushManager.getSubscription();
+      // If the ownership cookie was cleared, the old browser endpoint may still
+      // belong to its old record. Rotate that endpoint instead of transferring
+      // another device's server record by endpoint alone.
+      if (existing && !subscribed) {
+        await existing.unsubscribe();
+        existing = null;
+      }
+      const subscription = existing ||
         (await reg.pushManager.subscribe({
           userVisibleOnly: true,
           applicationServerKey: keyBytes(config.publicKey),
@@ -406,6 +440,7 @@ export default function Commutes() {
         body: JSON.stringify({ commutes, subscription: subscription.toJSON() }),
       });
       setSubscribed(true);
+      setBrowserSubscribed(true);
       setMessage(
         "Notifications are on for this device. We’ll check only during your selected commute hours.",
       );
@@ -421,8 +456,11 @@ export default function Commutes() {
     try {
       await api("/api/commutes/device", { method: "DELETE" });
       setSubscribed(false);
-      const reg = await navigator.serviceWorker.getRegistration("/");
+      const reg = "serviceWorker" in navigator
+        ? await navigator.serviceWorker.getRegistration("/")
+        : null;
       await (await reg?.pushManager.getSubscription())?.unsubscribe();
+      setBrowserSubscribed(false);
       setMessage(
         "Notifications are off. Your saved commutes stay on this device.",
       );
@@ -451,21 +489,25 @@ export default function Commutes() {
     !!result &&
     (now - result.checkedAt > 90 ||
       (result.timestamp != null && now - result.timestamp > 90));
-  const readiness = !deviceReady && loaded
-    ? "Your notification settings are temporarily unavailable. Saved route checks still work; retry before changing notification or commute settings."
-    : !config?.available
-    ? "Background alerts aren’t available on this site right now. Saved commutes and live comparisons still work."
-    : !config.monitorRunning
-      ? "Background checks are currently paused. You can still check your route here."
-      : !homeScreen
-        ? "On iPhone or iPad, add StreetCode to your Home Screen, open it there, then turn on notifications."
-        : !supported
-          ? "This browser doesn’t support notifications. Try a supported browser or keep checking here."
-          : permission === "denied"
-            ? "Notifications are blocked in your browser settings. You can change that in your device settings."
-            : subscribed
-              ? "You’re all set. We’ll notify this device when MTA posts an advisory relevant to a route in your commute."
-              : "A heads-up when your commute needs attention. No alerts outside the hours you choose.";
+  let readiness = "A heads-up when your commute needs attention. Checks run only during your chosen commute windows.";
+  if (!deviceReady && loaded)
+    readiness = "Your notification settings are temporarily unavailable. Saved route checks still work; retry before changing notification or commute settings.";
+  else if (!homeScreen)
+    readiness = "Install StreetCode on your iPhone or iPad first, then open its Home Screen icon to enable alerts.";
+  else if (!supported)
+    readiness = appleMobile
+      ? "Notifications need iOS or iPadOS 16.4 or later and the Home Screen app. Your saved routes still work here."
+      : "This browser doesn’t support web notifications. Your saved routes still work here.";
+  else if (!config?.available)
+    readiness = "Background alerts aren’t available on this site right now. Saved commutes and live comparisons still work.";
+  else if (!config.monitorRunning)
+    readiness = "Background checks are currently paused. You can still check your route here.";
+  else if (permission === "denied")
+    readiness = "Notifications are blocked in your browser settings. You can change that in your device settings.";
+  else if (subscribed && browserSubscribed === false)
+    readiness = "Your saved settings are here, but this device’s notification connection needs restoring.";
+  else if (subscribed)
+    readiness = "You’re all set. We’ll notify this device when MTA posts an advisory relevant to a route in your commute.";
   function tripCard(trip: Trip, label: string, baseline?: Trip | null) {
     const delta = baseline
       ? Math.round((baseline.arrival - trip.arrival) / 60)
@@ -615,6 +657,30 @@ export default function Commutes() {
                 : "Let us give you a heads-up."}
             </h2>
             <p>{readiness}</p>
+            {appleMobile && !homeScreen && (
+              <div className="notification-install">
+                <h3>Keep StreetCode on your Home Screen</h3>
+                <ol>
+                  <li>Open this page in Safari and tap <strong>Share</strong>.</li>
+                  <li>Choose <strong>Add to Home Screen</strong>, then tap <strong>Add</strong>.</li>
+                  <li>Open the new <strong>StreetCode NYC</strong> icon and go to <strong>My commutes</strong>.</li>
+                  <li>Save your trip there, tap <strong>Turn on notifications</strong>, then <strong>Allow</strong>.</li>
+                </ol>
+                <p>Requires iOS or iPadOS 16.4 or later. The installed app can have separate storage from Safari, so you may need to save your commute again.</p>
+              </div>
+            )}
+            {supported && homeScreen && !workerReady && (
+              <p className={workerError ? "warning" : "commute-muted"}>
+                {workerError || "Preparing notifications on this device…"}
+              </p>
+            )}
+            {permission === "denied" && homeScreen && (
+              <p className="notification-help">
+                {appleMobile
+                  ? "Open Settings → Notifications → StreetCode NYC and turn on Allow Notifications. Also check your Focus settings. Then return here."
+                  : "Open this site’s notification permission in your browser settings, allow notifications, then return here."}
+              </p>
+            )}
             {config?.monitorRunning &&
               ["feed-unavailable", "delivery-errors"].includes(
                 config.monitorStatus || "",
@@ -637,15 +703,32 @@ export default function Commutes() {
               Scheduled cleanup removes server records after 90 days without
               saving settings.
             </small>
+            {!commutes.length && loaded && (
+              <p className="notification-help">Save your first commute below to choose which alerts you receive.</p>
+            )}
           </div>
           <div className="notification-actions">
+            {workerError && (
+              <button className="commute-secondary" disabled={busy} onClick={() => setRetry((n) => n + 1)}>
+                Retry notification setup
+              </button>
+            )}
             {!deviceReady && loaded ? (
               <button className="commute-secondary" disabled={busy} onClick={() => setRetry((n) => n + 1)}>Retry notification settings</button>
             ) : subscribed ? (
               <>
+                {(browserSubscribed === false || permission === "default") && (
+                  <button
+                    className="commute-primary"
+                    disabled={busy || !deviceReady || !workerReady || !config?.available || permission === "denied"}
+                    onClick={enable}
+                  >
+                    Reconnect notifications
+                  </button>
+                )}
                 <button
                   className="commute-secondary"
-                  disabled={busy || !deviceReady}
+                  disabled={busy || !deviceReady || !config?.available || browserSubscribed !== true || permission !== "granted"}
                   onClick={testPush}
                 >
                   Send a test
@@ -670,6 +753,7 @@ export default function Commutes() {
                   !config.monitorRunning ||
                   !supported ||
                   !homeScreen ||
+                  !workerReady ||
                   permission === "denied"
                 }
                 onClick={enable}
@@ -1083,6 +1167,16 @@ export default function Commutes() {
         )}
         <section className="commute-faq">
           <h2>A few things to know</h2>
+          <details>
+            <summary>Will alerts work when StreetCode is closed?</summary>
+            <p>
+              Yes, after you enable notifications on this device. On iPhone and
+              iPad, use the app installed on your Home Screen. Each device needs
+              its own setup. After enabling, choose Send a test, leave the app,
+              and check Notification Center. Focus, notification settings and
+              your connection can affect when an alert appears.
+            </p>
+          </details>
           <details>
             <summary>Will StreetCode tell me about every delay?</summary>
             <p>

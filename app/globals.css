@@ -2334,6 +2334,40 @@ footer a {
   flex-direction: column;
   gap: 10px;
 }
+.notification-panel > div:not(.notification-actions) {
+  min-width: 0;
+}
+.notification-install {
+  margin: 18px 0;
+  padding: 18px 20px;
+  border-left: 4px solid #f6bc26;
+  background: #0b1927;
+}
+.notification-install h3 {
+  margin: 0 0 12px;
+  color: #f4f7fb;
+  font-size: 1.05rem;
+}
+.notification-install ol {
+  margin: 0;
+  padding-left: 23px;
+  color: #d5e1e9;
+}
+.notification-install li {
+  margin: 0 0 10px;
+  line-height: 1.6;
+  padding-left: 4px;
+}
+.notification-install li::marker {
+  color: #f6bc26;
+  font-weight: 800;
+}
+.notification-install p,
+.notification-panel .notification-help {
+  margin: 14px 0 0;
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
 .commute-primary,
 .commute-secondary {
   min-height: 48px;

@@ -1,4 +1,4 @@
-# StreetCode NYC · 2.4
+# StreetCode NYC · 2.5
 
 **New York, in motion.** StreetCode NYC brings subway, Long Island Rail Road and Metro-North departures into one regional rail table: an original 3D city, detailed train studies and practical station information for everyday riders.
 
@@ -6,13 +6,15 @@ Team Project 13 for the NYU LeetCode BootCamp.
 
 **Public app:** [streetcodenyc.angelovasquez.net](https://streetcodenyc.angelovasquez.net) · **Maintained fork:** [AngelV-26/streetcode-nyc](https://github.com/AngelV-26/streetcode-nyc) · **Original group repository:** [AMV9978/streetcode-nyc](https://github.com/AMV9978/streetcode-nyc)
 
-**Version 2.4 is synchronized with the maintained fork and deployed through GitHub.** The existing Hostinger app now builds `AngelV-26/streetcode-nyc` → `main`. The first Git deployment passed 21 production HTTP checks after the same source tree passed 21 staging checks. See the [GitHub–Hostinger synchronization record](docs/GITHUB_HOSTINGER_SYNC.md) for the verified commits, builds and receipts. The [release audit](docs/AUDIT_2_4.md) and other dated records retain their original scope; subsequent deployments must be checked separately.
+**Version 2.5 prepares background alerts for saved subway commutes, including iPhone and iPad setup. Release verification and production rollout are pending.** The existing Hostinger app builds `AngelV-26/streetcode-nyc` → `main`; it keeps the same public address and regional interface. The [GitHub–Hostinger synchronization record](docs/GITHUB_HOSTINGER_SYNC.md) records the previously verified 2.4 deployment. Its test counts and the [2.4 audit](docs/AUDIT_2_4.md) describe that historical release, not proof of this release’s deployment or device delivery.
 
 ![StreetCode NYC 2.4 — original Metro-North model and official departure predictions](docs/images/2.4/live-train.jpg)
 
 ## What is new
 
-The 2.4 release connects reported railroad locations to a useful rider view: choose a live train, inspect its original 3D model, see its next predicted stops, and open a stop’s departure board. A matching station departure can lead to that train when MTA supplies a fresh location. Train details retain the service date and start time, so repeated trip IDs cannot silently join the wrong journey. Slow requests now have bounded cancellation and recovery. The NYC mark, readable station boards and existing subway planner remain part of the experience.
+Version 2.5 adds Hostinger-compatible MySQL/MariaDB storage alongside PostgreSQL, a private once-per-minute notification worker, and clearer installation, permission and recovery guidance. Riders explicitly opt in on each device. Alerts are based on relevant official MTA service advisories; they do not predict incidents. The worker continues checking saved commute windows when the page is closed. Configuration, a running scheduler and real-device delivery must be verified before announcing notifications as operational. See [notification setup](docs/COMMUTES_SETUP.md).
+
+The retained 2.4 live-train experience connects reported railroad locations to a useful rider view: choose a live train, inspect its original 3D model, see its next predicted stops, and open a stop’s departure board. A matching station departure can lead to that train when MTA supplies a fresh location. Train details retain the service date and start time, so repeated trip IDs cannot silently join the wrong journey. Slow requests now have bounded cancellation and recovery. The NYC mark, readable station boards and existing subway planner remain part of the experience.
 
 The homepage is now a regional experience. Switch between the subway, LIRR and Metro-North, search a station, save regular stops on this device, copy a station link and check official departure predictions. The illustrated city and train models can be inspected independently of the departure board, so a device that cannot display 3D can still show station information.
 
@@ -25,7 +27,7 @@ The homepage is now a regional experience. Switch between the subway, LIRR and M
 | Reported railroad positions | Recent official vehicle coordinates where available; old positions are omitted, and movement between reports is not fabricated |
 | Your stops | Locally saved regional station shortcuts, with no account required |
 | Full subway companion | The existing interactive map, route planner, favorites, arrivals, service alerts and elevator information at `/subway` |
-| My commutes | Saved subway journeys and alternate-route comparisons at `/commutes`; optional notifications after server setup |
+| My commutes | Saved subway journeys, estimated alternate-route savings and opt-in official MTA alerts at `/commutes`; each device has its own setup |
 | Algorithms | Educational subway graph-search comparisons at `/algorithms` |
 
 ## What is live — and what is illustrated
@@ -44,7 +46,13 @@ The full subway experience is preserved at `/subway`. Its journey planner uses c
 
 At `/commutes`, riders can save regular subway journeys, choose days and departure times, and compare their usual lines with fresh alternatives. Estimated savings are conditional on the available predictions; a service alert does not predict an exact future delay duration.
 
-Saved commutes and in-app checks work without an account or database. **Background push notifications require PostgreSQL, the existing VAPID keys and a scheduler**, plus the rider's permission. This update does not provision these services, enable notifications automatically, or add railroad commute notifications. Keep configured production secrets and VAPID keys when redeploying. See [COMMUTES_SETUP.md](docs/COMMUTES_SETUP.md).
+Saved commutes and in-app checks work without an account or database. **Background push uses MySQL/MariaDB or PostgreSQL, VAPID keys, an automatic one-minute scheduler and explicit device permission.** The Hostinger setup uses an app-specific local MySQL database and its private environment configuration. Keep existing secrets and VAPID keys when redeploying; a source commit alone does not configure the database or scheduler. Subway commutes are supported; LIRR, Metro-North and bus commute notifications are not included.
+
+On **iPhone and iPad with iOS/iPadOS 16.4 or later**, open the HTTPS site in Safari, choose **Share → Add to Home Screen**, then open the new StreetCode icon. In **My commutes**, save the trip, tap **Turn on notifications**, allow permission and choose **Send a test**. Safari and the installed app may have separate saved data; set up the commute inside the installed app. Repeat on each device. There is no login or cross-device synchronization. The operating system controls delivery, so an accepted push request is not proof the device displayed it.
+
+The scheduled worker checks only selected commute days, from 15 minutes before to 30 minutes after departure in New York time. Official advisories are matched to the trip; alternate savings compare predictions for **leaving now**. They are not a promise to avoid a delay. [COMMUTES_SETUP.md](docs/COMMUTES_SETUP.md) covers setup, verification, privacy, limits and recovery.
+
+For the next visual phase, see the [StreetCode Live Map roadmap](docs/LIVE_MAP_ROADMAP.md): geographic NYC streets, train-following, clear reported-versus-estimated position labels and a future Bus Time pilot. Those are proposed milestones, not features added by version 2.5.
 
 ## Run locally
 
@@ -83,7 +91,7 @@ npm run test:live
 node scripts/regional-smoke.mjs http://localhost:3000 --require-live
 ```
 
-The existing smoke scripts cover the subway app; the regional smoke script checks the additional contracts. Live checks require outbound access to MTA. A successful local build does not verify Hostinger's network access or future service availability. Final release validation belongs in the release documentation; historical validation files retain their original dates.
+The existing smoke scripts cover the subway app; the regional smoke script checks the additional contracts. Live checks require outbound access to MTA. A successful local build does not verify Hostinger's network access or future service availability. Final 2.5 release validation is pending and belongs in the release documentation; historical validation files retain their original dates. The MySQL integration test requires `STREETCODE_MYSQL_TEST_URL` pointing to a dedicated database whose name contains `test` or `stage`; it must not use the production database. Browser emulation does not certify physical iPhone/iPad push delivery.
 
 The static rail catalog can be rebuilt from official MTA GTFS archives:
 
@@ -152,11 +160,11 @@ The migration restored the complete 2.4 source, verified it on the existing stag
 
 The Node process uses the port provided by the host; do not hardcode a production port. Keep existing `APP_ORIGIN`, database, VAPID and scheduler settings when configured. No DNS change is needed to update the existing Hostinger application.
 
-After deployment, verify the exact GitHub commit in Hostinger's completed build, the live `/release.json`, all three system boards, feed timestamps, `/subway`, `/commutes` and the scene on a real phone/iPad. Keep a tested source version available for recovery. GitHub stores the source; Hostinger's Node service runs the application. Do not upload dependencies, build output, private environment files or backup ZIPs to the repository.
+After deployment, verify the exact GitHub commit in Hostinger's completed build, that the live `/release.json` says `2.5.0`, all three system boards, feed timestamps, `/subway`, `/commutes` and the scene on a real phone/iPad. Also verify notification configuration, a recent scheduler heartbeat and a real test notification on each target device. A green heartbeat confirms completed background checks, not guaranteed notification delivery. Keep a tested source version available for recovery. GitHub stores the source; Hostinger's Node service runs the application. Do not upload dependencies, build output, private environment files or backup ZIPs to the repository.
 
 ## Source provenance and deployment status
 
-This 2.4 release starts from the recovered, verified saved **StreetCode_NYC_2.3_Audited.zip** (SHA-256 `90235bc9d61f302e7eea73c3874324adbc7b03604f99d308cc24ac407edf7f7a`). That release traces back through 2.2 to GitHub commit `d0d27f739dab8ec4cd465ac0d1ef810f4705a745`.
+The historical 2.4 release started from the recovered, verified saved **StreetCode_NYC_2.3_Audited.zip** (SHA-256 `90235bc9d61f302e7eea73c3874324adbc7b03604f99d308cc24ac407edf7f7a`). That release traces back through 2.2 to GitHub commit `d0d27f739dab8ec4cd465ac0d1ef810f4705a745`.
 
 The personal fork initially pointed to the same group commit. Its 2.4 synchronization uses the saved **StreetCode_NYC_2.4_Source.zip** (SHA-256 `3596408a54b3ed39598c1986f0661db09013df3e3cce1fdafb625f2b63fbb795`). All 103 files in the original production-source record matched when recovered. The migration preserves the application code, group attribution and repository history; documentation records the new source ownership and deployment lifecycle. `UPDATE_FILES.md` compares the release with the saved 2.3 archive, not with every possible remote branch.
 
