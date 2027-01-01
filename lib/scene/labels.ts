@@ -54,3 +54,25 @@ export function makeModelPlaque() {
   plaque.position.set(-24, -1.5, 10.01);
   return plaque;
 }
+
+/** Geographic context stays on the map surface instead of covering controls. */
+export function makePlaceLabel(name: string, water = false) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 512;
+  canvas.height = 80;
+  const context = canvas.getContext("2d");
+  if (!context) return null;
+  context.font = '600 32px "IBM Plex Sans", Arial, sans-serif';
+  context.textAlign = "center";
+  context.textBaseline = "middle";
+  context.fillStyle = water ? "#d6e5de" : "#243c3d";
+  context.fillText(name, 256, 40, 490);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.minFilter = THREE.LinearFilter;
+  texture.generateMipmaps = false;
+  const label = new THREE.Mesh(new THREE.PlaneGeometry(37, 5.8), new THREE.MeshBasicMaterial({map: texture, transparent: true, depthWrite: false}));
+  label.rotation.x = -Math.PI / 2;
+  label.position.y = water ? .1 : 1.23;
+  return label;
+}

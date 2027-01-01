@@ -335,7 +335,7 @@
 }
 .sceneWrap {
   position: relative;
-  flex: 1;
+  flex: none;
   isolation: isolate;
   background: #8daba5;
   overflow: hidden;
@@ -1704,7 +1704,8 @@
   font-size: clamp(72px, 7.2vw, 112px);
 }
 .sceneWrap {
-  min-height: 600px;
+  height: clamp(420px, 48vw, 570px);
+  min-height: 420px;
 }
 .sceneTitle {
   top: 24px;
@@ -2408,3 +2409,52 @@
     line-height: 1.45;
   }
 }
+
+/* The map is a compact travel tool; information stays outside its touch surface. */
+.mapToolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 18px 22px;
+  background: #152b29;
+  border-bottom: 1px solid #586b60;
+}
+.mapToolbar > div:first-child { display: grid; gap: 3px; }
+.mapToolbar strong { font-size: 16px; font-weight: 600; color: #f5f4e9; }
+.mapToolbar span { font-size: 12px; color: #c2d0c5; }
+.mapToolbarControls { display: flex; gap: 10px; align-items: flex-end; }
+.mapToolbarControls label { display: grid; gap: 5px; }
+.mapToolbarControls select,
+.mapToolbarControls button {
+  min-height: 44px;
+  padding: 9px 12px;
+  font: 500 13px "IBM Plex Sans", sans-serif;
+  color: #f5f4e9;
+  border: 1px solid #708375;
+  background: #203930;
+}
+.mapToolbarControls button { display: flex; align-items: center; gap: 7px; }
+.mapToolbarControls button[aria-pressed="true"] { background: #f2c44f; color: #152b29; }
+.mapToolbarControls select { max-width: 180px; }
+.root .sceneWrap { flex: none; }
+.root .cityAnnotation { display: none; }
+.root .sceneTitle { top: 18px; left: 20px; }
+.root .sceneTitle h3 { font-size: 25px; }
+.root .intro h1 { font-size: clamp(62px, 6.3vw, 96px); }
+.root .intro { padding: 28px 0; }
+@media (max-width: 1200px) {
+  .mapToolbar { flex-wrap: wrap; }
+  .mapToolbarControls { justify-content: space-between; width: 100%; }
+}
+@media (max-width: 540px) {
+  .mapToolbar { padding: 15px; gap: 12px; }
+  .mapToolbarControls { gap: 8px; }
+  .mapToolbarControls select { width: 165px; max-width: 43vw; }
+  .mapToolbarControls button { font-size: 12px; }
+  .root .sceneWrap { height: 420px; min-height: 420px; }
+  .root .sceneTitle h3 { font-size: 23px; max-width: 240px; }
+  .root .sceneActions { top: 82px; }
+  .root .intro h1 { font-size: clamp(64px, 18vw, 88px); }
+}
+.mapNotice { padding: 12px 20px; color: #ffe1a2; background: #302c20; font-size: 13px; border-top: 1px solid #75623d; }

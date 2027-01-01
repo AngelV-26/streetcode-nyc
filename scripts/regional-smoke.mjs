@@ -10,6 +10,7 @@ import { readFile } from 'node:fs/promises';
 import { stripTypeScriptTypes } from 'node:module';
 import { createRailService, RAIL_FEEDS } from '../lib/rail/service.js';
 import { decodeRailFeed } from '../lib/rail/decode.js';
+import { readSubwayMap } from '../lib/client/regional-data.js';
 
 const base = process.argv.find(arg => /^https?:\/\//.test(arg)) || process.env.REGIONAL_SMOKE_URL || 'http://127.0.0.1:4173';
 const requireLive = process.argv.includes('--require-live');
@@ -89,6 +90,24 @@ try {
     const {body,response}=await request(path);validateBoard(body,system,station,response);
     success(`${system} departure and location contract`,{status:body.status,departures:body.departures.length,vehicles:body.vehicles.length,sourceTimestamp:body.sourceTimestamp});
   }
+  const {body:map,response:mapResponse}=await request('/api/region-subway?map=only');
+  readSubwayMap(map);
+  assert.match(mapResponse.headers.get('cache-control')||'',/no-store/);
+  assert.equal(map.stationId,undefined,'map loading must not depend on a station');
+  if(requireLive) assert.ok(['live','partial'].includes(map.mapStatus),'subway map is not live');
+  const mapNow=Date.now()/1000;
+  for(const vehicle of map.vehicles) {
+    assert.equal(vehicle.positionSource,'estimated','subway locations must not be presented as GPS');
+    assert.ok(mapNow-vehicle.timestamp<=95,'expired subway estimate');
+    assert.ok(vehicle.timestamp<=mapNow+35,'future subway source timestamp');
+    if(vehicle.motion) assert.ok(vehicle.motion.expiresAt>mapNow-5,'expired movement');
+  }
+  success('independent subway map validates and expires estimates',{
+    status:map.mapStatus,vehicles:map.vehicles.length,
+    movingEstimates:map.vehicles.filter(v=>v.motion).length,
+    routes:[...new Set(map.vehicles.map(v=>v.routeId))].sort(),
+    missingFeeds:map.mapMissingFeeds,
+  });
   for(const path of ['/api/rail?system=amtrak','/api/rail?system=mnr&station=not-a-station','/api/rail?system=lirr&station=','/api/region-subway?station=nope','/api/region-subway?station=631&direction=E']) {
     const {body}=await request(path,400);assert.equal(typeof body.error,'string');success('invalid input rejected',{path});
   }

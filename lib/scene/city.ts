@@ -1,11 +1,12 @@
 import * as THREE from "three";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { needsTrainCutaway } from "./cutaway.js";
 
 export const cityBounds = {
-  west: -74.045,
-  east: -73.895,
-  south: 40.665,
-  north: 40.84,
+  west: -74.26,
+  east: -73.70,
+  south: 40.49,
+  north: 40.93,
 };
 export const toWorld = (lon: number, lat: number) =>
   new THREE.Vector3((lon + 73.97) * 760, 1.2, -(lat - 40.7525) * 1000);
@@ -133,6 +134,10 @@ function batchLines(parent: THREE.Group) {
 
 export function makeTable() {
   const group = new THREE.Group();
+  const center = toWorld((cityBounds.west + cityBounds.east) / 2, (cityBounds.south + cityBounds.north) / 2);
+  const width = (cityBounds.east - cityBounds.west) * 760;
+  const depth = (cityBounds.north - cityBounds.south) * 1000;
+  group.position.set(center.x, 0, center.z);
   const stone = new THREE.MeshStandardMaterial({
     color: 0x243b3e,
     roughness: 0.72,
@@ -147,25 +152,25 @@ export function makeTable() {
     roughness: 0.39,
     metalness: 0.22,
   });
-  const base = new THREE.Mesh(new THREE.BoxGeometry(117, 5, 178), stone);
+  const base = new THREE.Mesh(new THREE.BoxGeometry(width + 3, 5, depth + 3), stone);
   base.position.y = -3.1;
   base.castShadow = true;
   base.receiveShadow = true;
   group.add(base);
   const rim = new THREE.Mesh(
-    new THREE.BoxGeometry(117.25, 0.22, 178.25),
+    new THREE.BoxGeometry(width + 3.25, 0.22, depth + 3.25),
     brass,
   );
   rim.position.y = -0.65;
   group.add(rim);
-  const sea = new THREE.Mesh(new THREE.BoxGeometry(115, 0.48, 176), water);
+  const sea = new THREE.Mesh(new THREE.BoxGeometry(width + 1, 0.48, depth + 1), water);
   sea.position.y = -0.3;
   sea.receiveShadow = true;
   group.add(sea);
   // Shallow, etched water-lines read as a physical cartographic table.
-  for (let z = -86; z <= 86; z += 4.5)
+  for (let z = -depth / 2; z <= depth / 2; z += 8)
     line(
-      [new THREE.Vector3(-56, -0.045, z), new THREE.Vector3(56, -0.045, z)],
+      [new THREE.Vector3(-width / 2, -0.045, z), new THREE.Vector3(width / 2, -0.045, z)],
       0x6f9290,
       group,
       0.18,
@@ -185,6 +190,7 @@ export function makeCity(data: MapData, rail: RailMapData | null) {
     roughness: 0.92,
   });
   const polygons: { name: string; points: number[][] }[] = [];
+  const landParts: THREE.BufferGeometry[][] = [[], []];
   for (const borough of data.land)
     for (const source of borough.polygons) {
       const clipped = clipPolygon(source);
@@ -205,16 +211,37 @@ export function makeCity(data: MapData, rail: RailMapData | null) {
         curveSegments: 1,
       });
       geometry.rotateX(-Math.PI / 2);
-      const island = new THREE.Mesh(geometry, [land, edge]);
-      island.castShadow = true;
-      island.receiveShadow = true;
-      group.add(island);
+      // Separate top/sides once, then batch the borough islands into two
+      // material draws. Small harbor islands should not cost one draw each.
+      for (const section of geometry.groups) {
+        const part = new THREE.BufferGeometry();
+        for (const [name, attribute] of Object.entries(geometry.attributes)) {
+          const values = new Float32Array(section.count * attribute.itemSize);
+          for (let i = 0; i < section.count; i++)
+            for (let axis = 0; axis < attribute.itemSize; axis++)
+              values[i * attribute.itemSize + axis] = attribute.getComponent(section.start + i, axis);
+          part.setAttribute(name, new THREE.Float32BufferAttribute(values, attribute.itemSize));
+        }
+        landParts[section.materialIndex || 0].push(part);
+      }
+      geometry.dispose();
       line(
         points.map(([x, z]) => new THREE.Vector3(x, 1.12, z)),
         0xeee6ce,
         group,
       );
     }
+  for (const [index, parts] of landParts.entries()) {
+    if (!parts.length) continue;
+    const geometry = mergeGeometries(parts, false);
+    parts.forEach(part => part.dispose());
+    if (!geometry) continue;
+    const boroughs = new THREE.Mesh(geometry, index ? edge : land);
+    boroughs.name = index ? "Borough shoreline edges" : "Borough geography";
+    boroughs.castShadow = true;
+    boroughs.receiveShadow = true;
+    group.add(boroughs);
+  }
   let randomSeed = 1847;
   const random = () => {
     randomSeed = (randomSeed * 1664525 + 1013904223) >>> 0;
@@ -405,9 +432,14 @@ export function makeCity(data: MapData, rail: RailMapData | null) {
     }
     finish();
   };
-  for (const route of data.routes)
-    for (const path of route.paths)
-      addPath(path, route.color, routeGroups.subway);
+  for (const route of data.routes) {
+    const routeGroup = new THREE.Group();
+    routeGroup.name = `subway-route-${route.id}`;
+    routeGroup.userData.routeId = route.id;
+    for (const path of route.paths) addPath(path, route.color, routeGroup);
+    batchLines(routeGroup);
+    if (routeGroup.children.length) routeGroups.subway.add(routeGroup);
+  }
   for (const system of ["lirr", "mnr"])
     for (const shape of rail?.systems?.[system]?.shapes || [])
       addPath(

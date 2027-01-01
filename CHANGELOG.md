@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.4.1 — 2027-01-01
+
+- Added a compact, independently refreshed subway train layer inside the existing NYC map.
+- Estimated movement follows mapped track paths only when fresh stop predictions bound a segment. Recent station reports remain station anchors, not invented GPS.
+- Added a line filter, zoom/north/NYC controls, train next-stop details, motion pause, and a smaller responsive layout.
+- Expanded geographic route coverage and reused train geometry; detailed selected models appear only at close zoom.
+- Kept saved-commute push work separate in its existing branch. No notification service, credentials or production schedule changed.
+- See [scope and validation](docs/COMPACT_LIVE_MAP.md). Physical iPhone/iPad performance remains an explicit manual validation item.
+
 ## 2.4.0 — 2026-12-31
 
 ### Live train explorer

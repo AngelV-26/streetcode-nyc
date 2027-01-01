@@ -5,6 +5,7 @@ import {
   readStationCatalog,
   readRailCatalog,
   readRegionalBoard,
+  readSubwayMap,
 } from "../lib/client/regional-data.js";
 
 test("shipped regional and subway catalogs validate before search or rendering", async () => {
@@ -144,4 +145,35 @@ test("a genuine unavailable feed remains a valid empty board", () => {
     vehicles: [],
   };
   assert.equal(readRegionalBoard(unavailable, context), unavailable);
+});
+
+test("subway estimates require a finite, bounded path and explicit uncertainty", () => {
+  const expected = { ...context, system: "subway" };
+  const estimated = {
+    ...vehicle, positionSource: "estimated", positionLabel: "Estimated between stops",
+    motion: { path: [[-73.98, 40.75], [-73.97, 40.76]], departureTime: 1799999980,
+      arrivalTime: 1800000080, expiresAt: 1800000080 },
+  };
+  const value = { ...board, system: "subway", direction: "N", vehicles: [estimated] };
+  assert.equal(readRegionalBoard(value, expected), value);
+  const anchor = { ...estimated, positionLabel: "At reported stop", motion: undefined };
+  assert.doesNotThrow(() => readRegionalBoard({ ...value, vehicles: [anchor] }, expected));
+  for (const patch of [
+    { positionLabel: undefined }, { motion: undefined },
+    { motion: { ...estimated.motion, path: [[-73.98, 40.75], [NaN, 40.76]] } },
+    { motion: { ...estimated.motion, departureTime: 1800000090 } },
+    { motion: { ...estimated.motion, expiresAt: 1800000100 } },
+    { motion: { ...estimated.motion, arrivalTime: 1799999980 } },
+    { positionLabel: "At reported stop" },
+  ]) assert.throws(() => readRegionalBoard({ ...value, vehicles: [{ ...estimated, ...patch }] }, expected));
+});
+
+test("standalone map validation accepts conservative estimates without an arrivals board", () => {
+  const snapshot = { system: "subway", mapStatus: "partial", mapSourceTimestamp: 1800000000,
+    mapMissingFeeds: ["ace"], vehicles: [{ ...vehicle, positionSource: "estimated", positionLabel: "At reported stop" }] };
+  assert.equal(readSubwayMap(snapshot), snapshot);
+  assert.throws(() => readSubwayMap({ ...snapshot, vehicles: [vehicle] }));
+  assert.throws(() => readSubwayMap({ ...snapshot, mapSourceTimestamp: null }));
+  assert.throws(() => readSubwayMap({ ...snapshot, mapMissingFeeds: "all" }));
+  assert.throws(() => readSubwayMap({ ...snapshot, vehicles: [...snapshot.vehicles, ...snapshot.vehicles] }));
 });

@@ -8,6 +8,7 @@ import {
 import * as THREE from "three";
 import { makeMapFleet } from "../lib/scene/fleet.js";
 import { needsTrainCutaway } from "../lib/scene/cutaway.js";
+import { vehiclePose, boundedFleet, displayPose, vehicleExpiry } from "../lib/scene/motion.js";
 import {
   cameraEasingStep,
   createRenderQualityMonitor,
@@ -286,4 +287,112 @@ test("slow-render camera travel completes within its time bound", () => {
   assert.equal(cameraEasingStep(0.1, 5000, false, true), 1);
   assert(cameraEasingStep(0.016, 1000, false, false) < 1);
   assert.equal(cameraEasingStep(0.016, 0, true, false), 1);
+});
+
+test("live fleet updates existing instance buffers without new geometry", () => {
+  const positions = Array.from({length:240}, (_, i) => ({id:String(i),x:i,z:0,bearing:0}));
+  const fleet = makeMapFleet(0x176bb1, positions);
+  const resources = fleet.children.map(mesh => [mesh.geometry, mesh.material, mesh.instanceMatrix]);
+  for (let frame=0; frame<30; frame++) {
+    fleet.userData.updatePositions(positions.map(p => ({...p, z:frame * .05, bearing:90, visible:p.id !== "0"})));
+  }
+  assert.equal(fleet.children.length, 7);
+  fleet.children.forEach((mesh,i) => {
+    assert.equal(mesh.geometry,resources[i][0]);
+    assert.equal(mesh.material,resources[i][1]);
+    assert.equal(mesh.instanceMatrix,resources[i][2]);
+    assert.equal(mesh.castShadow,false);
+    assert(mesh.count<=480);
+    for(const value of mesh.instanceMatrix.array) assert(Number.isFinite(value));
+  });
+  const matrix = new THREE.Matrix4();
+  fleet.children[0].getMatrixAt(0,matrix);
+  assert.equal(matrix.determinant(),0,"Expired vehicle is hidden without reallocating fleet");
+});
+
+const motionVehicle = {id:"A-1",lat:40.75,lon:-74,bearing:0,positionSource:"estimated",motion:{path:[[-74,40.75],[-73.99,40.75],[-73.99,40.76]],departureTime:100,arrivalTime:180,expiresAt:170}};
+test("estimated motion follows curved track geometry and stops when evidence expires", () => {
+  const early = vehiclePose(motionVehicle,110);
+  assert.equal(early.lat,40.75);
+  assert(early.lon > -74 && early.lon < -73.99);
+  assert.equal(early.bearing,90);
+  const late = vehiclePose(motionVehicle,160);
+  assert.equal(late.lon,-73.99);
+  assert(late.lat>40.75 && late.lat<40.76);
+  assert.equal(late.bearing,0);
+  assert.equal(vehiclePose(motionVehicle,171).visible,false);
+  assert.equal(vehiclePose(motionVehicle,170).visible,false,"Exact expiry does not leave a stopped ghost");
+  assert.equal(vehiclePose(motionVehicle,500).moving,false);
+  assert.equal(vehiclePose(motionVehicle,99).moving,false);
+});
+
+test("paused and reduced-motion poses remain tappable where drawn, but still expire", () => {
+  const drawn = vehiclePose(motionVehicle,110);
+  const current = vehiclePose(motionVehicle,160);
+  const frozen = displayPose(current,drawn,false);
+  assert.equal(frozen.lon,drawn.lon);
+  assert.equal(frozen.lat,drawn.lat);
+  assert.equal(frozen.moving,true,"Resuming remains possible before expiry");
+  assert.deepEqual(displayPose(current,drawn,true),current);
+  assert.equal(displayPose(vehiclePose(motionVehicle,170),drawn,false).visible,false);
+  assert.equal(vehicleExpiry(motionVehicle),170);
+});
+
+test("station anchors and railroad snapshots expire without requiring animation", () => {
+  const anchor = {id:"at-stop",lat:40.75,lon:-74,positionSource:"estimated",timestamp:100};
+  assert.equal(vehiclePose(anchor,189).visible,true);
+  assert.equal(vehiclePose(anchor,190).visible,false);
+  assert.equal(vehicleExpiry(anchor),190);
+  const reported = {...anchor,positionSource:"reported"};
+  assert.equal(vehiclePose(reported,279).visible,true);
+  assert.equal(vehiclePose(reported,280).visible,false);
+});
+
+test("reported positions stay still and malformed motion never fabricates movement", () => {
+  const reported={id:"mnr-1",lat:40.75,lon:-74,bearing:45,positionSource:"reported"};
+  assert.deepEqual(vehiclePose(reported,500),{lat:40.75,lon:-74,bearing:45,moving:false,visible:true});
+  for(const motion of [{...motionVehicle.motion,arrivalTime:50},{...motionVehicle.motion,path:[[NaN,40],[-74,41]]},{...motionVehicle.motion,path:[]}]) {
+    const pose=vehiclePose({...motionVehicle,motion},150);
+    assert.equal(pose.moving,false);
+    assert.equal(pose.lat,40.75);
+    assert.equal(pose.lon,-74);
+  }
+});
+
+test("view budget retains selected trains and closest candidates deterministically", () => {
+  const vehicles=Array.from({length:600},(_,i)=>({id:String(i).padStart(3,"0"),lat:40.7+i*.001,lon:-74,positionSource:"reported"}));
+  const kept=boundedFleet(vehicles,"599",{lat:40.7,lon:-74},240);
+  assert.equal(kept.length,240);
+  assert.equal(kept[0].id,"599");
+  assert.equal(kept[1].id,"000");
+  assert.equal(kept.at(-1).id,"238");
+  assert.deepEqual(kept,boundedFleet([...vehicles].reverse(),"599",{lat:40.7,lon:-74},240));
+});
+
+test("panning across the city replaces capped membership while reusing GPU storage", () => {
+  const vehicles=Array.from({length:600},(_,i)=>({id:String(i),lat:40.5+i*.0007,lon:-74.1+i*.0005,positionSource:"reported"}));
+  const first=boundedFleet(vehicles,null,{lat:40.5,lon:-74.1},240);
+  const positions=first.map(v=>({id:v.id,x:v.lon,z:v.lat,bearing:90}));
+  const fleet=makeMapFleet(0x0062cf,positions);
+  const buffers=fleet.children.map(mesh=>({geometry:mesh.geometry,material:mesh.material,matrix:mesh.instanceMatrix}));
+  const next=boundedFleet(vehicles,null,{lat:40.92,lon:-73.8},240);
+  assert.notEqual(first[0].id,next[0].id);
+  assert.equal(next[0].id,"599");
+  positions.length=10;
+  fleet.userData.updatePositions(positions);
+  // A later viewport may fill the pool again after an expiry reduced it.
+  next.forEach((v,i)=>{positions[i]={id:v.id,x:v.lon,z:v.lat,bearing:90};});
+  fleet.userData.updatePositions(positions);
+  const matrix=new THREE.Matrix4(),point=new THREE.Vector3();
+  fleet.children[0].getMatrixAt(0,matrix);
+  point.setFromMatrixPosition(matrix);
+  assert(Math.abs(point.x-next[0].lon)<.00001);
+  assert(Math.abs(point.z-next[0].lat)<.00001);
+  fleet.children.forEach((mesh,i)=>{
+    assert.equal(mesh.geometry,buffers[i].geometry);
+    assert.equal(mesh.material,buffers[i].material);
+    assert.equal(mesh.instanceMatrix,buffers[i].matrix);
+  });
+  assert.equal(fleet.children[0].count,240);
+  assert.equal(fleet.children[1].count,480);
 });

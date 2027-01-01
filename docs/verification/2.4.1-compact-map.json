@@ -1,0 +1,73 @@
+{
+  "version": "2.4.1",
+  "date": "2027-01-01",
+  "timezone": "America/New_York",
+  "baseCommit": "612981609e657a569a2d3a5eb1c0e24b31981f56",
+  "branch": "feature/compact-live-map",
+  "deployed": false,
+  "validation": {
+    "unitAndIntegrationTests": {
+      "passed": 173,
+      "failed": 0,
+      "command": "npm test"
+    },
+    "productionBuild": "passed",
+    "typescript": "passed during production build",
+    "localHttpSmoke": {
+      "passed": 24,
+      "command": "npm run test:smoke"
+    },
+    "liveRegionalHttp": {
+      "passed": 12,
+      "command": "node scripts/regional-smoke.mjs http://127.0.0.1:4301 --require-live"
+    },
+    "sceneGeometry": "passed",
+    "visualReviewRounds": 0,
+    "physicalIPhoneIPad": "not tested",
+    "deviceFPS": "not measured"
+  },
+  "liveObservation": {
+    "subwayMapStatus": "live",
+    "missingFeeds": [],
+    "supportedVehicles": 209,
+    "movingEstimates": 8,
+    "sampleRoutes": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "A",
+      "C",
+      "D",
+      "E",
+      "F",
+      "FS",
+      "G",
+      "J",
+      "L",
+      "M",
+      "N",
+      "Q",
+      "R",
+      "SI"
+    ],
+    "scope": "One transient official-feed snapshot. Counts vary with service and usable source data."
+  },
+  "performanceDesign": [
+    "240 visible train instances, prioritized by selection and camera area",
+    "Shared geometry/materials; no external 3D model downloads",
+    "Fleet membership refreshes after camera gestures without rebuilding geometry",
+    "Animation capped at 30 frames per second and stopped offscreen",
+    "Map requests do not block station arrivals"
+  ],
+  "limits": [
+    "Visual preview and three screenshot/refinement rounds remain required before release.",
+    "No comparative speed claim against Subwaze has been measured.",
+    "Subway motion is estimated, not GPS, and requires fresh time-bounded stop predictions.",
+    "Train styles and buildings are illustrations, not exact equipment assignments or surveyed architecture.",
+    "Background push branch, production site, deployment source, DNS and notification schedule were not changed."
+  ]
+}

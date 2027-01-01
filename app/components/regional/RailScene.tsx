@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import {
+  cityBounds,
   isOnTable,
   makeCity,
   makeTable,
@@ -13,7 +14,9 @@ import {
 } from "@/lib/scene/city";
 import { makeTrack, makeTrain, trainColors } from "@/lib/scene/train";
 import { makeMapFleet } from "@/lib/scene/fleet.js";
-import { makeStationLabel, makeModelPlaque } from "@/lib/scene/labels";
+import { boundedFleet, displayPose, vehicleExpiry, vehiclePose } from "@/lib/scene/motion.js";
+import { lineColor } from "@/lib/transit/lines";
+import { makeStationLabel, makeModelPlaque, makePlaceLabel } from "@/lib/scene/labels";
 import {
   cameraEasingStep,
   createRenderQualityMonitor,
@@ -31,6 +34,7 @@ export type SceneStation = {
   name: string;
   lat: number;
   lon: number;
+  routes?: string[];
 };
 export type SceneVehicle = {
   id: string;
@@ -39,7 +43,8 @@ export type SceneVehicle = {
   bearing?: number;
   timestamp?: number;
   routeId?: string;
-  positionSource: "reported";
+  positionSource: "reported" | "estimated";
+  motion?: { path: number[][]; departureTime: number; arrivalTime: number; expiresAt: number };
 };
 type Props = {
   system: RailSystem;
@@ -53,6 +58,7 @@ type Props = {
   onVehicleSelect?: (id: string) => void;
   onFollowEnd?: (reason: "gesture" | "unavailable" | "off-table") => void;
   resetToken?: number;
+  routeFilter?: string;
   onReady?: (ready: boolean) => void;
 };
 type Runtime = {
@@ -81,7 +87,12 @@ type Runtime = {
   cancelledFollowId: string | null;
   userMoved: boolean;
   invalidate: (shadows?: boolean) => void;
-  occluders: THREE.Object3D[];
+  motionActive: boolean;
+  updateVehiclePositions: (now: number, animate?: boolean) => boolean;
+  displayedVehiclePoses: Map<string, ReturnType<typeof vehiclePose>>;
+  selectedTrainModel: THREE.Group | null;
+  refreshFleetMembership: () => void;
+  pendingFleetRefresh: boolean;
 };
 
 function disposeTree(root: THREE.Object3D) {
@@ -119,7 +130,7 @@ function setView(
   runtime.renderer.domElement.setAttribute(
     "aria-label",
     view === "city"
-      ? "Interactive three-dimensional New York rail model. Use two fingers on touchscreens, drag with a mouse, or use arrow keys to explore. Tap a station or a reported train position."
+      ? "Interactive three-dimensional New York rail model. Use two fingers on touchscreens, drag with a mouse, or use arrow keys to explore. Tap a station or a live train. Subway movement is estimated between stops."
       : `Interactive three-dimensional ${system === "subway" ? "NYC subway" : system === "lirr" ? "Long Island Rail Road" : "Metro-North"} train model. Use two fingers on touchscreens, drag with a mouse, or use arrow keys to explore. This is an illustrated fleet model, not a live train position.`,
   );
   runtime.setTrainCutaway?.(null);
@@ -159,12 +170,13 @@ function setView(
       .multiplyScalar(fit)
       .add(runtime.targetGoal);
   }
-  runtime.controls.minDistance = view === "city" ? 32 : 18;
+  runtime.controls.minDistance = view === "city" ? 18 : 18;
   runtime.controls.maxDistance = Math.max(
-    view === "city" ? 360 : 140,
+    view === "city" ? 1050 : 140,
     runtime.cameraGoal.distanceTo(runtime.targetGoal) * 1.2,
   );
   runtime.transitioning = !immediate;
+  runtime.pendingFleetRefresh = !immediate;
   runtime.transitionStartedAt = performance.now();
   runtime.userMoved = false;
   runtime.dirty = true;
@@ -173,11 +185,35 @@ function setView(
     runtime.controls.target.copy(runtime.targetGoal);
     runtime.controls.update();
   }
+  if (immediate) runtime.refreshFleetMembership();
+  runtime.invalidate(true);
+}
+
+function focusStation(runtime: Runtime, station: SceneStation, immediate = false) {
+  if (!isOnTable(station.lon, station.lat)) return;
+  const target = toWorld(station.lon, station.lat);
+  const offset = new THREE.Vector3(22, 38, 34);
+  if (runtime.camera.aspect < .95) offset.multiplyScalar(1.3);
+  runtime.targetGoal.copy(target);
+  runtime.cameraGoal.copy(target).add(offset);
+  runtime.transitioning = !immediate;
+  runtime.pendingFleetRefresh = !immediate;
+  runtime.transitionStartedAt = performance.now();
+  runtime.setTrainCutaway?.(target, runtime.cameraGoal);
+  if (immediate) {
+    runtime.camera.position.copy(runtime.cameraGoal);
+    runtime.controls.target.copy(target);
+    runtime.controls.update();
+  }
+  if (immediate) runtime.refreshFleetMembership();
   runtime.invalidate(true);
 }
 
 function focusVehicle(runtime: Runtime, vehicle: SceneVehicle) {
-  const target = toWorld(vehicle.lon, vehicle.lat);
+  const now = Date.now() / 1000;
+  const pose = runtime.displayedVehiclePoses.get(vehicle.id) || vehiclePose(vehicle, now);
+  if (!pose.visible || now >= vehicleExpiry(vehicle)) return;
+  const target = toWorld(pose.lon, pose.lat);
   target.y = 2.5;
   const continuing = runtime.followedId === vehicle.id;
   const offset = continuing
@@ -252,19 +288,19 @@ export default function RailScene(props: Props) {
       "display:block;width:100%;height:100%;touch-action:pan-y;outline:none";
     renderer.domElement.setAttribute(
       "aria-label",
-      "Interactive three-dimensional New York rail model. Use two fingers on touchscreens, drag with a mouse, or use arrow keys to explore. Tap a station or a reported train position.",
+      "Interactive three-dimensional New York rail model. Use two fingers on touchscreens, drag with a mouse, or use arrow keys to explore. Tap a station or a live train. Subway movement is estimated between stops.",
     );
     renderer.domElement.setAttribute("role", "img");
     renderer.domElement.tabIndex = 0;
     container.appendChild(renderer.domElement);
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0xc6d4cd);
-    scene.fog = new THREE.Fog(0xc6d4cd, 300, 650);
+    scene.fog = new THREE.Fog(0xc6d4cd, 650, 1600);
     const camera = new THREE.PerspectiveCamera(
       40,
       container.clientWidth / Math.max(container.clientHeight, 1),
       0.1,
-      900,
+      2000,
     );
     const controls = new OrbitControls(camera, renderer.domElement);
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -278,7 +314,7 @@ export default function RailScene(props: Props) {
     controls.zoomSpeed = 0.8;
     // One finger scrolls the page; deliberate two-finger interaction manipulates the table.
     controls.touches.ONE = null;
-    controls.touches.TWO = THREE.TOUCH.DOLLY_ROTATE;
+    controls.touches.TWO = THREE.TOUCH.DOLLY_PAN;
     renderer.domElement.style.touchAction = "pan-y";
     const hemi = new THREE.HemisphereLight(0xe6f2ef, 0x9b8e70, 2.3);
     scene.add(hemi);
@@ -417,7 +453,12 @@ export default function RailScene(props: Props) {
       cancelledFollowId: null,
       userMoved: false,
       invalidate: () => {},
-      occluders: [],
+      motionActive: false,
+      updateVehiclePositions: () => false,
+      selectedTrainModel: null,
+      displayedVehiclePoses: new Map(),
+      refreshFleetMembership: () => {},
+      pendingFleetRefresh: false,
     };
     runtime.current = rt;
     setView(rt, latest.current.view, latest.current.system, true);
@@ -446,11 +487,27 @@ export default function RailScene(props: Props) {
         if (stopped) return;
         const built = makeCity(data, rail);
         city.add(built.group);
+        const places: [string, number, number, boolean][] = [
+          ["MANHATTAN", -73.977, 40.809, false],
+          ["BROOKLYN", -73.969, 40.63, false],
+          ["QUEENS", -73.792, 40.745, false],
+          ["THE BRONX", -73.866, 40.886, false],
+          ["STATEN ISLAND", -74.153, 40.575, false],
+          ["HUDSON RIVER", -74.022, 40.79, true],
+          ["UPPER NEW YORK BAY", -74.063, 40.659, true],
+        ];
+        for (const [name, lon, lat, water] of places) {
+          const label = makePlaceLabel(name, water);
+          if (!label) continue;
+          const point = toWorld(lon, lat);
+          label.position.x = point.x;
+          label.position.z = point.z;
+          built.group.add(label);
+        }
         rt.routeGroups = built.routeGroups;
+        for (const group of built.routeGroups.subway.children)
+          group.visible = !latest.current.routeFilter || latest.current.routeFilter === "all" || group.userData.routeId === latest.current.routeFilter;
         rt.setTrainCutaway = built.setTrainCutaway;
-        built.group.traverse((object) => {
-          if (object instanceof THREE.Mesh) rt.occluders.push(object);
-        });
         // A distant miniature skyline keeps the inspection view grounded in New York.
         background = built.group.clone();
         background.position.set(-4, -2.5, -62);
@@ -461,12 +518,15 @@ export default function RailScene(props: Props) {
         // already moved the camera and a full view reset would be disruptive.
         for (const [system, routes] of Object.entries(built.routeGroups))
           routes.visible = system === latest.current.system;
-        if (!rt.userMoved && !rt.followedId)
+        if (!rt.userMoved && !rt.followedId) {
           setView(rt, latest.current.view, latest.current.system, true);
-        else rt.invalidate(true);
+          if (latest.current.view === "city" && latest.current.selectedStation)
+            focusStation(rt, latest.current.selectedStation, true);
+        } else rt.invalidate(true);
         const followed = latest.current.vehicles?.find(
           (vehicle) =>
             vehicle.id === latest.current.selectedVehicleId &&
+            Date.now() / 1000 < vehicleExpiry(vehicle) &&
             isOnTable(vehicle.lon, vehicle.lat),
         );
         if (
@@ -496,8 +556,11 @@ export default function RailScene(props: Props) {
       applyRenderBudget();
       // Refit an untouched view after orientation/layout changes, while keeping
       // a rider's deliberate zoom/rotation and an active follow camera intact.
-      if (!rt.userMoved && !rt.followedId)
+      if (!rt.userMoved && !rt.followedId) {
         setView(rt, latest.current.view, latest.current.system, true);
+        if (latest.current.view === "city" && latest.current.selectedStation)
+          focusStation(rt, latest.current.selectedStation, true);
+      }
       rt.invalidate();
     });
     observer.observe(container);
@@ -535,6 +598,11 @@ export default function RailScene(props: Props) {
       rt.transitioning = false;
     };
     controls.addEventListener("start", start);
+    const controlsEnded = () => {
+      if (!stopped && !contextLost && latest.current.view === "city")
+        rt.refreshFleetMembership();
+    };
+    controls.addEventListener("end", controlsEnded);
     const controlsChanged = () => rt.invalidate();
     controls.addEventListener("change", controlsChanged);
     const pointer = createTapTracker();
@@ -581,21 +649,16 @@ export default function RailScene(props: Props) {
         addCandidate("station", station.id, point);
       }
       for (const vehicle of rt.visibleVehicles) {
-        const point = toWorld(vehicle.lon, vehicle.lat);
+        const pose = rt.displayedVehiclePoses.get(vehicle.id);
+        if (!pose?.visible || Date.now() / 1000 >= vehicleExpiry(vehicle)) continue;
+        const point = toWorld(pose.lon, pose.lat);
         point.y = 2;
         addCandidate("vehicle", vehicle.id, point);
       }
       candidates.sort((a, b) => a.distance - b.distance);
-      const ray = new THREE.Raycaster();
-      for (const candidate of candidates.slice(0, 6)) {
-        ray.setFromCamera(
-          new THREE.Vector2(candidate.screen.x, candidate.screen.y),
-          camera,
-        );
-        ray.far = ray.ray.origin.distanceTo(candidate.point) - 0.15;
-        // Avoid expensive coastline/route-line hit tests and never pick a
-        // station through an opaque model building.
-        if (ray.intersectObjects(rt.occluders, false).length) continue;
+      for (const candidate of candidates.slice(0, 1)) {
+        // Geographic map symbols stay selectable even where illustrated
+        // buildings overlap them. No expensive per-building hit test on taps.
         if (candidate.kind === "station")
           latest.current.onStationSelect?.(candidate.id);
         else latest.current.onVehicleSelect?.(candidate.id);
@@ -637,6 +700,7 @@ export default function RailScene(props: Props) {
       offset.clampLength(controls.minDistance, controls.maxDistance);
       camera.position.copy(controls.target).add(offset);
       controls.update();
+      rt.refreshFleetMembership();
       rt.invalidate();
     };
     const lost = (event: Event) => {
@@ -660,6 +724,7 @@ export default function RailScene(props: Props) {
       rt.invalidate();
     };
     reduced.addEventListener("change", motionPreferenceChanged);
+    let lastVehicleFrame = 0;
     const render = (time: number) => {
       if (stopped || !visible || document.hidden || contextLost) return false;
       // The display train is parked. Rendering is driven by input, camera
@@ -682,8 +747,19 @@ export default function RailScene(props: Props) {
           camera.position.copy(rt.cameraGoal);
           controls.target.copy(rt.targetGoal);
           rt.transitioning = false;
+          if (rt.pendingFleetRefresh) {
+            rt.pendingFleetRefresh = false;
+            rt.refreshFleetMembership();
+          }
         }
       }
+      const animateVehicles = rt.motionActive && latest.current.view === "city" && !latest.current.paused && !reduced.matches;
+      if (animateVehicles && time - lastVehicleFrame >= (reducedQuality ? 66 : 33)) {
+        rt.motionActive = rt.updateVehiclePositions(Date.now() / 1000);
+        rt.dirty = true;
+        lastVehicleFrame = time;
+      }
+      if (rt.selectedTrainModel) rt.selectedTrainModel.visible = camera.position.distanceTo(controls.target) < 105;
       const changed = controls.update();
       if (changed || rt.transitioning || rt.dirty) {
         try {
@@ -705,7 +781,7 @@ export default function RailScene(props: Props) {
           return false;
         }
       }
-      return rt.transitioning || changed || rt.dirty;
+      return rt.transitioning || changed || rt.dirty || animateVehicles;
     };
     const loop = createFrameLoop({
       requestFrame: (callback) => requestAnimationFrame(callback),
@@ -728,6 +804,7 @@ export default function RailScene(props: Props) {
       intersection.disconnect();
       document.removeEventListener("visibilitychange", visibilityChanged);
       controls.removeEventListener("start", start);
+      controls.removeEventListener("end", controlsEnded);
       controls.removeEventListener("change", controlsChanged);
       controls.dispose();
       renderer.domElement.removeEventListener("pointerdown", down);
@@ -748,8 +825,19 @@ export default function RailScene(props: Props) {
     };
   }, [retry]);
   useEffect(() => {
-    if (runtime.current) setView(runtime.current, props.view, props.system);
+    const rt = runtime.current;
+    if (!rt) return;
+    setView(rt, props.view, props.system);
+    if (props.view === "city" && !props.selectedVehicleId && props.selectedStation)
+      focusStation(rt, props.selectedStation);
   }, [props.view, props.system, props.resetToken, retry]);
+  useEffect(() => {
+    const rt = runtime.current;
+    if (!rt?.routeGroups) return;
+    for (const group of rt.routeGroups.subway.children)
+      group.visible = !props.routeFilter || props.routeFilter === "all" || group.userData.routeId === props.routeFilter;
+    rt.invalidate();
+  }, [props.routeFilter]);
   useEffect(() => {
     runtime.current?.invalidate();
   }, [props.paused]);
@@ -769,7 +857,7 @@ export default function RailScene(props: Props) {
     const markers = new THREE.InstancedMesh(
       new THREE.CylinderGeometry(0.65, 0.65, 0.22, 10),
       new THREE.MeshStandardMaterial({
-        color: trainColors[props.system],
+        color: 0xffffff,
         roughness: 0.44,
       }),
       rt.visibleStations.length,
@@ -780,6 +868,7 @@ export default function RailScene(props: Props) {
       transform.position.set(p.x, 1.48, p.z);
       transform.updateMatrix();
       markers.setMatrixAt(i, transform.matrix);
+      markers.setColorAt(i, new THREE.Color(props.system === "subway" && station.routes?.[0] ? lineColor(station.routes[0]) : trainColors[props.system]));
     });
     markers.userData.kind = "station";
     markers.castShadow = true;
@@ -792,57 +881,122 @@ export default function RailScene(props: Props) {
     rt.vehicles.clear();
     rt.invalidate(true);
     const visible = (props.vehicles || []).filter(
-      (v) =>
-        v.positionSource === "reported" &&
-        Number.isFinite(v.lat) &&
-        Number.isFinite(v.lon) &&
-        isOnTable(v.lon, v.lat),
+      (v) => Number.isFinite(v.lat) && Number.isFinite(v.lon) && isOnTable(v.lon, v.lat),
     );
-    const sorted = [...visible].sort(
-      (a, b) =>
-        Number(b.id === props.selectedVehicleId) -
-        Number(a.id === props.selectedVehicleId),
-    );
-    rt.visibleVehicles = sorted.slice(0, 80);
-    const unselected = rt.visibleVehicles.filter(
-      (vehicle) => vehicle.id !== props.selectedVehicleId,
-    );
-    rt.vehicles.add(
-      makeMapFleet(
-        trainColors[props.system],
-        unselected.map((vehicle) => {
-          const point = toWorld(vehicle.lon, vehicle.lat);
-          return {
-            id: vehicle.id,
-            x: point.x,
-            z: point.z,
-            bearing: vehicle.bearing,
-          };
-        }),
-      ),
-    );
-    for (const vehicle of rt.visibleVehicles) {
-      const p = toWorld(vehicle.lon, vehicle.lat);
-      if (vehicle.id === props.selectedVehicleId) {
-        const train = makeTrain(props.system, 2);
-        train.scale.setScalar(0.12);
-        train.position.set(p.x, 1.5, p.z);
-        train.rotation.y =
-          Math.PI / 2 - ((vehicle.bearing || 0) * Math.PI) / 180;
-        rt.vehicles.add(train);
-        const ring = new THREE.Mesh(
-          new THREE.TorusGeometry(2.25, 0.1, 8, 40),
-          new THREE.MeshStandardMaterial({
-            color: 0xe2b44f,
-            metalness: 0.35,
-            roughness: 0.38,
-          }),
-        );
-        ring.rotation.x = -Math.PI / 2;
-        ring.position.set(p.x, 1.47, p.z);
-        rt.vehicles.add(ring);
-      }
+    const center = { lon: rt.controls.target.x / 760 - 73.97, lat: 40.7525 - rt.controls.target.z / 1000 };
+    rt.visibleVehicles = boundedFleet(visible, props.selectedVehicleId, center, 240);
+    let unselected = rt.visibleVehicles.filter(v => v.id !== props.selectedVehicleId);
+    const positions = unselected.map(v => ({id:v.id, x:0, z:0, bearing:v.bearing, visible:true, color:props.system === "subway" && v.routeId ? lineColor(v.routeId) : trainColors[props.system]}));
+    const fleet = makeMapFleet(trainColors[props.system], positions);
+    rt.vehicles.add(fleet);
+    const chosen = rt.visibleVehicles.find(v => v.id === props.selectedVehicleId);
+    let selectedRoot: THREE.Group | null = null;
+    rt.selectedTrainModel = null;
+    if (chosen) {
+      selectedRoot = new THREE.Group();
+      const train = makeTrain(props.system, 2, props.system === "subway" && chosen.routeId ? lineColor(chosen.routeId) : undefined);
+      train.scale.setScalar(.12);
+      train.position.y = 1.5;
+      train.traverse(object => { if (object instanceof THREE.Mesh) object.castShadow = false; });
+      selectedRoot.add(train);
+      rt.selectedTrainModel = train;
+      const ring = new THREE.Mesh(
+        new THREE.TorusGeometry(2.25, .1, 8, 32),
+        new THREE.MeshBasicMaterial({color:0xe2b44f}),
+      );
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.y = 1.47;
+      selectedRoot.add(ring);
+      rt.vehicles.add(selectedRoot);
     }
+    const nextPoint = new THREE.Vector3();
+    const delta = new THREE.Vector3();
+    let lastCutaway = 0;
+    rt.displayedVehiclePoses.clear();
+    rt.updateVehiclePositions = (now, animate = true) => {
+      let moving = false;
+      const poseFor = (vehicle: SceneVehicle) => {
+        const live = vehiclePose(vehicle, now);
+        const pose = displayPose(live, rt.displayedVehiclePoses.get(vehicle.id), animate);
+        rt.displayedVehiclePoses.set(vehicle.id, pose);
+        return pose;
+      };
+      unselected.forEach((v, i) => {
+        const pose = poseFor(v);
+        positions[i].x = (pose.lon + 73.97) * 760;
+        positions[i].z = -(pose.lat - 40.7525) * 1000;
+        positions[i].bearing = pose.bearing;
+        positions[i].visible = pose.visible;
+        moving ||= pose.moving;
+      });
+      fleet.userData.updatePositions?.(positions);
+      if (chosen && selectedRoot) {
+        const pose = poseFor(chosen);
+        selectedRoot.visible = pose.visible;
+        selectedRoot.position.set((pose.lon + 73.97) * 760, 0, -(pose.lat - 40.7525) * 1000);
+        selectedRoot.rotation.y = Math.PI / 2 - pose.bearing * Math.PI / 180;
+        moving ||= pose.moving;
+        if (rt.followedId === chosen.id && pose.visible) {
+          nextPoint.copy(selectedRoot.position).setY(2.5);
+          delta.copy(nextPoint).sub(rt.targetGoal);
+          rt.targetGoal.copy(nextPoint);
+          rt.cameraGoal.add(delta);
+          if (!rt.transitioning) { rt.camera.position.add(delta); rt.controls.target.add(delta); }
+          if (now - lastCutaway > 1) { rt.setTrainCutaway?.(nextPoint, rt.cameraGoal); lastCutaway = now; }
+        } else if (rt.followedId === chosen.id && !pose.visible) {
+          rt.followedId = null;
+          rt.cancelledFollowId = chosen.id;
+          rt.setTrainCutaway?.(null);
+          latest.current.onFollowEnd?.("unavailable");
+        }
+      }
+      return moving;
+    };
+    rt.motionActive = rt.updateVehiclePositions(Date.now() / 1000);
+    // A paused, reduced-motion or offscreen map does not run RAF forever just
+    // to age data. One timer per next expiry hides stale symbols without moving
+    // the remaining fleet; redraw waits until the scene is actually visible.
+    let expiryTimer: ReturnType<typeof setTimeout> | undefined;
+    const scheduleExpiry = () => {
+      const now = Date.now() / 1000;
+      const next = Math.min(Infinity, ...rt.visibleVehicles.map(vehicleExpiry).filter(expiry => expiry > now));
+      if (!Number.isFinite(next)) return;
+      expiryTimer = setTimeout(() => {
+        rt.motionActive = rt.updateVehiclePositions(Date.now() / 1000, false);
+        rt.invalidate();
+        scheduleExpiry();
+      }, Math.max(10, (next - now) * 1000 + 10));
+    };
+    rt.refreshFleetMembership = () => {
+      const now = Date.now() / 1000;
+      const center = { lon: rt.controls.target.x / 760 - 73.97, lat: 40.7525 - rt.controls.target.z / 1000 };
+      const next = boundedFleet(visible.filter(v => now < vehicleExpiry(v)), props.selectedVehicleId, center, 240);
+      if (next.length === rt.visibleVehicles.length && next.every((v, i) => v.id === rt.visibleVehicles[i].id)) return;
+      // Re-center only after a completed gesture/camera move. The capped GPU
+      // pool is reused; panning never rebuilds its geometry or materials.
+      rt.visibleVehicles = next;
+      unselected = next.filter(v => v.id !== props.selectedVehicleId);
+      const retained = new Set(next.map(v => v.id));
+      for (const id of rt.displayedVehiclePoses.keys())
+        if (!retained.has(id)) rt.displayedVehiclePoses.delete(id);
+      unselected.forEach((vehicle, i) => {
+        const position = positions[i] || {id:vehicle.id,x:0,z:0,bearing:vehicle.bearing,visible:true,color:trainColors[props.system] as number|string};
+        position.id = vehicle.id;
+        position.color = props.system === "subway" && vehicle.routeId ? lineColor(vehicle.routeId) : trainColors[props.system];
+        positions[i] = position;
+      });
+      positions.length = unselected.length;
+      const animate = !latest.current.paused && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      rt.motionActive = rt.updateVehiclePositions(now, animate);
+      if (expiryTimer !== undefined) clearTimeout(expiryTimer);
+      scheduleExpiry();
+      rt.invalidate();
+    };
+    scheduleExpiry();
+    return () => {
+      if (expiryTimer !== undefined) clearTimeout(expiryTimer);
+      rt.refreshFleetMembership = () => {};
+    };
   }, [props.vehicles, props.system, props.selectedVehicleId, retry]);
   useEffect(() => {
     const rt = runtime.current;
@@ -865,7 +1019,7 @@ export default function RailScene(props: Props) {
     const vehicle = props.vehicles?.find(
       (v) =>
         v.id === props.selectedVehicleId &&
-        v.positionSource === "reported" &&
+        Date.now() / 1000 < vehicleExpiry(v) &&
         Number.isFinite(v.lat) &&
         Number.isFinite(v.lon),
     );
@@ -894,6 +1048,9 @@ export default function RailScene(props: Props) {
     const station = props.selectedStation;
     if (!station || !isOnTable(station.lon, station.lat)) return;
     const p = toWorld(station.lon, station.lat);
+    if (latest.current.view === "city" && !latest.current.selectedVehicleId) {
+      focusStation(rt, station);
+    }
     const pin = new THREE.Mesh(
       new THREE.CylinderGeometry(0.38, 0.38, 8, 10),
       new THREE.MeshStandardMaterial({
@@ -929,6 +1086,39 @@ export default function RailScene(props: Props) {
     ring.position.set(p.x, 1.63, p.z);
     rt.selected.add(ring);
   }, [props.selectedStation, retry]);
+  const mapControl = (action: "in" | "out" | "north" | "overview") => {
+    const rt = runtime.current;
+    if (!rt) return;
+    rt.userMoved = true;
+    rt.transitioning = false;
+    if (rt.followedId) {
+      rt.cancelledFollowId = rt.followedId;
+      rt.followedId = null;
+      rt.setTrainCutaway?.(null);
+      latest.current.onFollowEnd?.("gesture");
+    }
+    const offset = rt.camera.position.clone().sub(rt.controls.target);
+    if (action === "in" || action === "out") {
+      offset.multiplyScalar(action === "in" ? .72 : 1.38).clampLength(rt.controls.minDistance, rt.controls.maxDistance);
+      rt.cameraGoal.copy(rt.controls.target).add(offset);
+      rt.targetGoal.copy(rt.controls.target);
+    } else if (action === "north") {
+      const distance = offset.length();
+      rt.cameraGoal.copy(rt.controls.target).add(new THREE.Vector3(0, distance * .82, distance * .57));
+      rt.targetGoal.copy(rt.controls.target);
+    } else {
+      const center = toWorld((cityBounds.west + cityBounds.east) / 2, (cityBounds.south + cityBounds.north) / 2);
+      center.y = 0;
+      const fit = Math.max(1, .95 / Math.max(rt.camera.aspect, .35));
+      rt.targetGoal.copy(center);
+      rt.cameraGoal.copy(center).add(new THREE.Vector3(0, 620 * fit, 420 * fit));
+      rt.controls.maxDistance = Math.max(1050, rt.cameraGoal.distanceTo(center) * 1.1);
+    }
+    rt.transitioning = true;
+    rt.pendingFleetRefresh = true;
+    rt.transitionStartedAt = performance.now();
+    rt.invalidate(true);
+  };
   return (
     <div
       ref={host}
@@ -942,6 +1132,11 @@ export default function RailScene(props: Props) {
         background: "#c6d4cd",
       }}
     >
+      {!failed && props.view === "city" && (
+        <div className="rail-map-controls" role="group" aria-label="Map controls" style={{position:"absolute",zIndex:2,right:12,bottom:76,display:"flex",gap:1,background:"#1b3037",border:"1px solid #50666a",borderRadius:6,overflow:"hidden",boxShadow:"0 3px 10px #10202733"}}>
+          {([["in", "+", "Zoom in"], ["out", "−", "Zoom out"], ["north", "N ↑", "Face north"], ["overview", "NYC", "Show all five boroughs"]] as const).map(([action, title, label]) => <button key={action} type="button" aria-label={label} title={label} onClick={() => mapControl(action)} style={{minWidth:44,minHeight:44,padding:"0 12px",background:"#f2eddf",color:"#17313b",border:0,fontSize:action === "in" || action === "out" ? 25 : 13,fontWeight:700,cursor:"pointer"}}>{title}</button>)}
+        </div>
+      )}
       {loading && !failed && (
         <div
           style={{
