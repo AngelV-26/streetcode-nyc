@@ -1,8 +1,12 @@
 "use client";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useId, useCallback, memo } from "react";
 import Badge from "./LineBadge";
+import { requestJSON } from "../../lib/client/request.js";
+import { readMapNetwork, tripIsStale, referenceExpired as isReferenceExpired } from "../../lib/transit/client-data.js";
 import { nearbyStations } from "../../lib/transit/nearby.js";
 import { lineColor } from "../../lib/transit/lines";
+import { panCameraUpdate, usableMapSize } from "../../lib/transit/map-camera.js";
+import { refreshedOptionIndex, tripOptionKey } from "../../lib/transit/trip-options.js";
 
 type Station = {
   id: string;
@@ -88,14 +92,21 @@ export type Place = {
   routes: string[];
   complex: string;
 };
-const ROUTE_ORDER = "1 2 3 4 5 6 6X 7 7X A C E B D F FX M G J Z L N Q R W GS FS H SI".split(" ");
+const EMPTY_LEGS: Leg[] = [];
+const ROUTE_ORDER =
+  "1 2 3 4 5 6 6X 7 7X A C E B D F FX M G J Z L N Q R W GS FS H SI".split(" ");
 const sortRoutes = (routes: string[]) =>
   [...routes].sort(
     (a, b) =>
       (ROUTE_ORDER.indexOf(a) + 1 || 99) - (ROUTE_ORDER.indexOf(b) + 1 || 99),
   );
 export function placesFrom(network: {
-  complexes: { id: string; name: string; routes: string[]; stations: string[] }[];
+  complexes: {
+    id: string;
+    name: string;
+    routes: string[];
+    stations: string[];
+  }[];
 }): Place[] {
   return network.complexes.map((c) => ({
     id: c.stations[0],
@@ -146,7 +157,7 @@ export function StationField({
   const [query, setQuery] = useState(""),
     [open, setOpen] = useState(false),
     [active, setActive] = useState(0);
-  const id = label === "From" ? "journey-from" : "journey-to";
+  const id = useId();
   const results = stations
     .filter((s) => normalize(s.name).includes(normalize(query)))
     .slice(0, 8);
@@ -199,7 +210,7 @@ export function StationField({
             if (e.key === "ArrowDown") {
               e.preventDefault();
               setOpen(true);
-              setActive((i) => Math.min(i + 1, results.length - 1));
+              setActive((i) => Math.max(0, Math.min(i + 1, results.length - 1)));
             }
             if (e.key === "ArrowUp") {
               e.preventDefault();
@@ -254,7 +265,7 @@ export function StationField({
   );
 }
 
-export function SubwayMap({
+export const SubwayMap = memo(function SubwayMap({
   network,
   from,
   to,
@@ -278,7 +289,7 @@ export function SubwayMap({
 }) {
   const svg = useRef<SVGSVGElement>(null),
     wrapper = useRef<HTMLDivElement>(null),
-    drag = useRef<{ x: number; y: number; cx: number; cy: number } | null>(
+    drag = useRef<{ pointerId: number; x: number; y: number; cx: number; cy: number } | null>(
       null,
     );
   const [size, setSize] = useState({ w: 900, h: 650 }),
@@ -308,9 +319,10 @@ export function SubwayMap({
   }, []);
   useEffect(() => {
     if (!wrapper.current) return;
-    const observer = new ResizeObserver(([entry]) =>
-      setSize({ w: entry.contentRect.width, h: entry.contentRect.height }),
-    );
+    const observer = new ResizeObserver(([entry]) => {
+      const { width, height } = entry.contentRect;
+      if (usableMapSize(width, height)) setSize({ w: width, h: height });
+    });
     observer.observe(wrapper.current);
     return () => observer.disconnect();
   }, []);
@@ -467,9 +479,12 @@ export function SubwayMap({
           aria-label="Interactive NYC subway map. Drag to pan. Use the zoom buttons or plus and minus keys. Search fields provide an alternative to the map."
           tabIndex={0}
           onPointerDown={(e) => {
-            if ((e.target as Element).closest("[data-station]")) return;
-            e.currentTarget.setPointerCapture(e.pointerId);
+            if (e.button !== 0 || !e.isPrimary || (e.target as Element).closest("[data-station]")) return;
+            // Mobile browsers can cancel capture when a native scroll begins.
+            // Capture failure must never take the rest of the page down.
+            try { e.currentTarget.setPointerCapture(e.pointerId); } catch { return; }
             drag.current = {
+              pointerId: e.pointerId,
               x: e.clientX,
               y: e.clientY,
               cx: camera.x,
@@ -477,18 +492,23 @@ export function SubwayMap({
             };
           }}
           onPointerMove={(e) => {
-            if (!drag.current) return;
-            setCamera((c) => ({
-              ...c,
-              x: drag.current!.cx - (e.clientX - drag.current!.x) / c.z,
-              y: drag.current!.cy - (e.clientY - drag.current!.y) / c.z,
-            }));
+            const gesture = drag.current;
+            if (!gesture || gesture.pointerId !== e.pointerId) return;
+            // Snapshot both the pointer and gesture before the updater is queued.
+            setCamera(panCameraUpdate(gesture, { x: e.clientX, y: e.clientY }));
           }}
-          onPointerUp={() => {
+          onPointerUp={(e) => {
+            if (drag.current?.pointerId !== e.pointerId) return;
             drag.current = null;
+            try {
+              if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
+            } catch { /* A native scroll may already have released capture. */ }
           }}
-          onPointerCancel={() => {
-            drag.current = null;
+          onPointerCancel={(e) => {
+            if (drag.current?.pointerId === e.pointerId) drag.current = null;
+          }}
+          onLostPointerCapture={(e) => {
+            if (drag.current?.pointerId === e.pointerId) drag.current = null;
           }}
           onDoubleClick={() => zoom(1.5)}
           onKeyDown={(e) => {
@@ -728,9 +748,7 @@ export function SubwayMap({
             ↗
           </button>
         </div>
-        <div className="map-hint">
-          Drag to explore · + / − or pinch to zoom
-        </div>
+        <div className="map-hint">Drag to explore · + / − to zoom</div>
         {selected && (
           <div
             className="map-station-card"
@@ -824,7 +842,7 @@ export function SubwayMap({
       </div>
     </div>
   );
-}
+});
 
 function NearbyStops({
   network,
@@ -979,7 +997,8 @@ const REASONS: Record<string, { title: string; body: string }> = {
     body: "MTA's elevator data shows no working ADA elevator at your starting station or your destination. Try a nearby station, or turn off the step-free option to see the regular trip.",
   },
   "no-departures": {
-    title: "No trains are predicted from your starting station in the next hour.",
+    title:
+      "No trains are predicted from your starting station in the next hour.",
     body: "This can happen late at night, during planned work, or when a feed is missing predictions. It does not prove that service has stopped.",
   },
   "beyond-horizon": {
@@ -1014,14 +1033,13 @@ export default function JourneyPlanner({
     [readyIn, setReadyIn] = useState(3),
     [stepFree, setStepFree] = useState(false),
     [choice, setChoice] = useState(0);
+  const originInitialized = useRef(false);
+  const selectedOption = useRef("");
   useEffect(() => {
     const controller = new AbortController();
     setNetworkError(false);
-    fetch("/subway-map.json", { signal: controller.signal })
-      .then((r) => {
-        if (!r.ok) throw Error();
-        return r.json();
-      })
+    requestJSON("/subway-map.json", { signal: controller.signal })
+      .then(readMapNetwork)
       .then(setNetwork)
       .catch((e) => {
         if (e.name !== "AbortError") setNetworkError(true);
@@ -1029,14 +1047,15 @@ export default function JourneyPlanner({
     return () => controller.abort();
   }, [retry]);
   useEffect(() => {
-    if (network && !from && !submitted) {
+    if (network && initialStation && !originInitialized.current) {
+      originInitialized.current = true;
       setFrom(
         network.stations.some((s) => s.id === initialStation)
           ? initialStation
           : "127",
       );
     }
-  }, [network]);
+  }, [network, initialStation]);
   useEffect(() => {
     setNow(Date.now() / 1000);
     const t = setInterval(() => setNow(Date.now() / 1000), 1000);
@@ -1049,24 +1068,25 @@ export default function JourneyPlanner({
   const places = useMemo(() => (network ? placesFrom(network) : []), [network]);
   const placeOf = (id: string) =>
     places.find((p) => p.complex === stationById[id]?.complex);
-  const reset = () => {
+  const reset = useCallback(() => {
     setSubmitted(null);
     setResult(null);
     setError("");
     setChoice(0);
-  };
-  const updateFrom = (id: string) => {
+    selectedOption.current = "";
+  }, []);
+  const updateFrom = useCallback((id: string) => {
     setFrom(id);
     reset();
-  };
-  const updateTo = (id: string) => {
+  }, [reset]);
+  const updateTo = useCallback((id: string) => {
     setTo(id);
     if (id && window.matchMedia("(max-width:850px)").matches)
       document
         .getElementById("journey-form")
         ?.scrollIntoView({ behavior: "smooth", block: "start" });
     reset();
-  };
+  }, [reset]);
   useEffect(() => {
     setLoading(false);
     if (!submitted) return;
@@ -1095,20 +1115,13 @@ export default function JourneyPlanner({
           scope: "complex",
         });
         if (submitted!.stepFree) query.set("stepFree", "1");
-        const response = await fetch(`/api/journey?${query}`, {
-          signal: AbortSignal.any([
-            controller.signal,
-            AbortSignal.timeout(30000),
-          ]),
-        });
-        const data = await response.json();
-        if (!response.ok)
-          throw Error(data.error || "Trip search is temporarily unavailable.");
+        const data = await requestJSON(`/api/journey?${query}`, { signal: controller.signal }, { timeoutMs: 30000 });
         if (!stopped) {
           setResult(data);
           setError("");
-          // Keep the rider's chosen option if it still exists after a refresh.
-          setChoice((c) => (c < (data.options?.length || 1) ? c : 0));
+          // A faster train can reorder alternatives. Keep the chosen route
+          // pattern, rather than silently switching to whatever occupies its index.
+          setChoice(refreshedOptionIndex(data.options?.length ? data.options : [data], selectedOption.current));
         }
       } catch (e) {
         if (!stopped)
@@ -1156,15 +1169,18 @@ export default function JourneyPlanner({
         )}
       </section>
     );
-  const stale = !!result && (now - result.timestamp > 90 || !!error);
-  const options = result?.options?.length ? result.options : result ? [result] : [];
-  const shown: Option | null = options[Math.min(choice, options.length - 1)] || null;
+  const stale = tripIsStale(result, now) || !!error;
+  const options = result?.options?.length
+    ? result.options
+    : result
+      ? [result]
+      : [];
+  const shown: Option | null =
+    options[Math.min(choice, options.length - 1)] || null;
   const rideLegs = shown?.legs.filter((l) => l.kind === "ride") || [];
   const nameOf = (stopId?: string) =>
     stopId ? stationById[stopId.replace(/[NS]$/, "")]?.name : undefined;
-  const referenceExpired =
-    !!network.validThrough &&
-    new Date(network.validThrough + "T23:59:59-05:00").getTime() < Date.now();
+  const referenceExpired = isReferenceExpired(network.validThrough);
   const describeOption = (o: Option) =>
     o.walkOnly
       ? "Walk only"
@@ -1181,7 +1197,7 @@ export default function JourneyPlanner({
         network={network}
         from={from}
         to={to}
-        legs={shown && !stale ? shown.legs : []}
+        legs={shown && !stale ? shown.legs : EMPTY_LEGS}
         onFrom={updateFrom}
         onTo={updateTo}
         onArrivals={onArrivals}
@@ -1200,9 +1216,9 @@ export default function JourneyPlanner({
         {referenceExpired && (
           <p className="warning">
             The station and transfer reference was valid through{" "}
-            {network.validThrough}. Live train times are still current, but
-            new stations or changed transfers may be missing until the map data
-            is refreshed.
+            {network.validThrough}. Live train times are still current, but new
+            stations or changed transfers may be missing until the map data is
+            refreshed.
           </p>
         )}
         <form
@@ -1336,10 +1352,16 @@ export default function JourneyPlanner({
           {result && !result.found && (
             <div className="trip-empty">
               <h3>
-                {(REASONS[result.reason || ""] || REASONS["beyond-horizon"]).title}
+                {
+                  (REASONS[result.reason || ""] || REASONS["beyond-horizon"])
+                    .title
+                }
               </h3>
               <p>
-                {(REASONS[result.reason || ""] || REASONS["beyond-horizon"]).body}
+                {
+                  (REASONS[result.reason || ""] || REASONS["beyond-horizon"])
+                    .body
+                }
               </p>
               {result.estimate && (
                 <div className="trip-estimate">
@@ -1378,13 +1400,18 @@ export default function JourneyPlanner({
                       role="tab"
                       aria-selected={i === choice}
                       className={i === choice ? "active" : ""}
-                      onClick={() => setChoice(i)}
+                      onClick={() => {
+                        selectedOption.current = tripOptionKey(o);
+                        setChoice(i);
+                      }}
                     >
                       <span>{i === 0 ? "Fastest" : "Fewer changes"}</span>
                       <strong>
                         {Math.max(
                           0,
-                          Math.ceil(((o.arrival || now) - result.checkedAt) / 60),
+                          Math.ceil(
+                            ((o.arrival || now) - result.checkedAt) / 60,
+                          ),
                         )}{" "}
                         min
                       </strong>
@@ -1405,7 +1432,9 @@ export default function JourneyPlanner({
                   <strong>
                     {Math.max(
                       0,
-                      Math.ceil(((shown.arrival || now) - result.checkedAt) / 60),
+                      Math.ceil(
+                        ((shown.arrival || now) - result.checkedAt) / 60,
+                      ),
                     )}
                     <small> min</small>
                   </strong>
@@ -1416,6 +1445,14 @@ export default function JourneyPlanner({
                   <b>{time(shown.arrival || now)} ET</b>
                 </span>
               </div>
+              {!stale && (
+                <a
+                  className="commute-secondary"
+                  href={`/commutes?${new URLSearchParams({ from, to, lines: rideLegs.map((l) => l.route!).join(","), readyIn: String(readyIn), stepFree: stepFree ? "1" : "0" })}`}
+                >
+                  Save this commute
+                </a>
+              )}
               <p className="trip-summary">
                 {shown.walkOnly
                   ? "Walk within the station complex"
@@ -1463,7 +1500,9 @@ export default function JourneyPlanner({
                         <div>
                           <strong>
                             Take the {leg.route?.replace(/X$/, "")} train
-                            {nameOf(leg.dest) ? ` toward ${nameOf(leg.dest)}` : ""}
+                            {nameOf(leg.dest)
+                              ? ` toward ${nameOf(leg.dest)}`
+                              : ""}
                           </strong>
                           <p>
                             {stationById[leg.from]?.name} →{" "}

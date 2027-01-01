@@ -1,0 +1,2410 @@
+@import "@fontsource/barlow-condensed/600.css";
+@import "@fontsource/barlow-condensed/700.css";
+@import "@fontsource/ibm-plex-sans/400.css";
+@import "@fontsource/ibm-plex-sans/500.css";
+@import "@fontsource/ibm-plex-sans/600.css";
+@import "@fontsource/ibm-plex-mono/400.css";
+
+.root {
+  --cream: #f3f0e6;
+  --deep: #152627;
+  --soft: #aebdb8;
+  --edge: #40504d;
+  --gold: #edb940;
+  background: #122223;
+  color: var(--cream);
+  font:
+    400 16px/1.55 "IBM Plex Sans",
+    sans-serif;
+  min-height: 100vh;
+  overflow: clip;
+  color-scheme: dark;
+}
+.root * {
+  box-sizing: border-box;
+}
+.root a {
+  text-decoration: none;
+  color: inherit;
+}
+.root button {
+  font-family: inherit;
+  min-height: 44px;
+  border-radius: 0;
+  box-shadow: none;
+  font-weight: 500;
+}
+.root h1,
+.root h2,
+.root h3,
+.root p {
+  margin: 0;
+}
+.root svg {
+  flex: none;
+  display: block;
+}
+.root :focus-visible {
+  outline: 3px solid #e2a82b;
+}
+.root button:disabled {
+  opacity: 0.5;
+}
+.root a,
+.root button {
+  transition:
+    color 0.18s,
+    background 0.18s,
+    transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.skip {
+  position: absolute;
+  left: 24px;
+  top: -100px;
+  z-index: 100;
+  background: var(--cream);
+  color: var(--deep) !important;
+  padding: 12px 20px;
+}
+.skip:focus {
+  top: 12px;
+}
+.header {
+  height: 94px;
+  padding: 0 4%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #384947;
+  gap: 30px;
+  position: relative;
+  z-index: 30;
+  background: #122223;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  white-space: nowrap;
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.9px;
+  line-height: 1;
+}
+.brandMark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--gold);
+  color: #122223;
+}
+.brandCity {
+  display: block;
+  font:
+    400 10px/1.2 "IBM Plex Mono",
+    monospace;
+}
+.navigation {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+  align-self: stretch;
+  font-size: 14px;
+}
+.navigation a {
+  display: flex;
+  align-items: center;
+  position: relative;
+  color: #b7c2be;
+}
+.navigation a[aria-current] {
+  color: var(--cream);
+}
+.navigation a[aria-current]:after {
+  content: "";
+  height: 3px;
+  background: var(--gold);
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+}
+.navigation a:hover {
+  color: white;
+}
+.savedButton {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: transparent;
+  border: 1px solid #61716a;
+  padding: 10px 16px;
+  font-size: 14px;
+}
+.savedButton:hover {
+  background: #263a36 !important;
+}
+.savedPanel {
+  position: absolute;
+  right: 4%;
+  top: 80px;
+  width: min(360px, 92vw);
+  padding: 22px;
+  background: var(--cream);
+  color: var(--deep);
+  box-shadow: 0 16px 48px #0005;
+  border: 1px solid #d8d6cd;
+}
+.savedPanel > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.savedPanel button {
+  background: none;
+  color: var(--deep);
+  border: 0;
+}
+.savedPanel > button {
+  width: 100%;
+  text-align: left;
+  border-top: 1px solid #c8cec5;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  padding: 14px 0;
+}
+.savedPanel p {
+  margin: 16px 0;
+  color: #54605b;
+}
+.savedPanel a {
+  font-size: 14px;
+  border-bottom: 1px solid #829083;
+}
+.savedPanel small {
+  font:
+    12px "IBM Plex Mono",
+    monospace;
+}
+.main {
+  max-width: 1700px;
+  margin: auto;
+  padding: 0 4%;
+}
+.intro {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding: 44px 0 36px;
+  gap: 45px;
+}
+.overline {
+  font:
+    400 11px/1.5 "IBM Plex Mono",
+    monospace;
+  letter-spacing: 1.7px;
+  color: #b3c1b9;
+}
+.intro h1 {
+  font:
+    600 clamp(72px, 7.8vw, 124px) / 0.88 "Barlow Condensed",
+    sans-serif;
+  letter-spacing: -1.4px;
+  margin-top: 18px;
+}
+.intro h1 span {
+  color: #d7dfc5;
+}
+.introSide {
+  padding-bottom: 3px;
+  min-width: 360px;
+}
+.cityTime {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font:
+    11px "IBM Plex Mono",
+    monospace;
+  letter-spacing: 1px;
+  margin-bottom: 27px;
+  color: #bec9be;
+}
+.cityTime time {
+  margin-left: auto;
+  color: #ecede4;
+}
+.smallSignal {
+  width: 7px;
+  height: 7px;
+  background: #bcd7a6;
+  display: inline-block;
+}
+.introSide h2 {
+  font-size: 23px;
+  letter-spacing: -0.5px;
+  margin-bottom: 10px;
+}
+.introSide p {
+  font-size: 15px;
+  color: #b5c3bd;
+  line-height: 1.6;
+}
+.regionKey {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 22px;
+  font-size: 12px;
+  color: #e3e6dc;
+}
+.regionKey span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.regionKey i {
+  width: 6px;
+  height: 15px;
+  display: block;
+}
+.experience {
+  border: 1px solid #66766c;
+  scroll-margin-top: 16px;
+  box-shadow: 0 16px 40px #040b0a28;
+}
+.experienceHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #1a2d2b;
+  border-bottom: 1px solid #68766d;
+  height: 64px;
+  padding-right: 22px;
+}
+.systemTabs {
+  display: flex;
+  height: 100%;
+}
+.systemTabs button {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 0 30px;
+  background: transparent;
+  border: 0;
+  border-right: 1px solid #42544d;
+  color: #a9b8af;
+  font-size: 16px;
+}
+.systemTabs button.activeTab {
+  background: #273d37;
+  color: #fff;
+  box-shadow: inset 0 -3px var(--system-accent);
+}
+.systemTabs button:hover {
+  background: #263c36;
+}
+.systemLine {
+  width: 6px;
+  height: 18px;
+}
+.tableCaption {
+  font:
+    10px "IBM Plex Mono",
+    monospace;
+  letter-spacing: 1.6px;
+  color: #c2ccb9;
+}
+.tableCaption span {
+  margin-left: 25px;
+  color: #8fa18e;
+}
+.experienceBody {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 355px;
+  align-items: stretch;
+}
+.stageColumn {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background: #698d8a;
+}
+.sceneWrap {
+  position: relative;
+  flex: 1;
+  isolation: isolate;
+  background: #8daba5;
+  overflow: hidden;
+}
+.sceneWrap > div:first-child {
+  position: absolute;
+  inset: 0;
+}
+.sceneWrap canvas {
+  display: block;
+  max-width: 100%;
+  outline: none;
+}
+.sceneLoading {
+  height: 100%;
+  min-height: 450px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 17px;
+  padding: 30px;
+  text-align: center;
+  color: #1b3a38;
+  background: linear-gradient(135deg, #b6c9bc, #83a9a6);
+  font-size: 15px;
+}
+.sceneLoading button {
+  border: 1px solid #30524b;
+  background: #f3f0e6;
+  color: #1b3a38;
+  padding: 10px 20px;
+}
+.loadingTrack {
+  width: 64px;
+  height: 5px;
+  background: #38574a;
+  position: relative;
+}
+.loadingTrack:after {
+  content: "";
+  width: 14px;
+  height: 10px;
+  background: #f3f0e6;
+  position: absolute;
+  left: 0;
+  top: -3px;
+  animation: trackload 1.4s cubic-bezier(0.6, 0, 0.4, 1) infinite alternate;
+}
+@keyframes trackload {
+  to {
+    transform: translateX(50px);
+  }
+}
+.sceneTitle {
+  position: absolute;
+  z-index: 2;
+  left: 28px;
+  pointer-events: none;
+  color: #173f3b;
+}
+.sceneTitle > span {
+  font:
+    10px "IBM Plex Mono",
+    monospace;
+  letter-spacing: 1.5px;
+}
+.sceneTitle h3 {
+  font:
+    600 30px/1.2 "Barlow Condensed",
+    sans-serif;
+  letter-spacing: -0.2px;
+  margin-top: 6px;
+}
+.sceneActions {
+  position: absolute;
+  z-index: 3;
+  right: 20px;
+  top: 22px;
+  display: flex;
+  gap: 7px;
+}
+.sceneActions button {
+  border: 1px solid #58756b;
+  background: #e3e8d8de;
+  color: #243d36;
+  width: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.sceneActions button:hover {
+  background: #faf8e9;
+}
+.sceneAnnotation {
+  position: absolute;
+  left: 28px;
+  bottom: 95px;
+  z-index: 2;
+  color: #1f403a;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  pointer-events: none;
+  max-width: calc(100% - 56px);
+}
+.annotationRule {
+  width: 36px;
+  height: 3px;
+  background: #2b4c3c;
+  margin-bottom: 6px;
+}
+.sceneAnnotation strong {
+  font:
+    500 10px "IBM Plex Mono",
+    monospace;
+  letter-spacing: 0.6px;
+}
+.sceneAnnotation > span:last-child {
+  font-weight: 500;
+}
+.viewTools {
+  position: absolute;
+  bottom: 21px;
+  left: 24px;
+  right: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 3;
+  gap: 12px;
+}
+.viewTools > div {
+  display: flex;
+  border: 1px solid #51675d;
+  background: #f0efde;
+  box-shadow: 0 4px 12px #173d3724;
+}
+.viewTools button {
+  background: transparent;
+  border: 0;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 15px;
+  font-size: 13px;
+  color: #28483f;
+}
+.viewTools button[aria-pressed="true"] {
+  background: #223b32;
+  color: #fff8df;
+}
+.viewTools button:hover {
+  background: #d3ddc8;
+}
+.viewTools button[aria-pressed="true"]:hover {
+  background: #354d40;
+}
+.dragHint {
+  font:
+    10px "IBM Plex Mono",
+    monospace;
+  color: #284b44;
+  text-align: right;
+  max-width: 130px;
+}
+.sceneFootnote {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 20px;
+  background: #203a34;
+  color: #c9d7c5;
+  min-height: 52px;
+  border-top: 1px solid #597366;
+}
+.sceneFootnote > span {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.sceneFootnote a {
+  white-space: nowrap;
+  border-bottom: 1px solid #657d6b;
+}
+.signalMark {
+  height: 6px;
+  width: 6px;
+  background: #b7caa4;
+  flex: none;
+}
+.vehicleDetail {
+  position: absolute;
+  z-index: 5;
+  left: 28px;
+  top: 115px;
+  background: #f1f1df;
+  color: #243d36;
+  width: 270px;
+  padding: 20px;
+  box-shadow: 0 8px 20px #0002;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
+}
+.vehicleDetail button {
+  position: absolute;
+  top: 0;
+  right: 0;
+  background: none;
+  border: 0;
+  color: #243d36;
+}
+.vehicleDetail strong {
+  padding-right: 25px;
+  font-size: 16px;
+}
+.board {
+  /* Train details can make the map column much taller than this board. */
+  align-self: start;
+  background: var(--cream);
+  color: #20332e;
+  min-width: 0;
+  border-left: 1px solid #66766c;
+  padding: 25px 25px 18px;
+  display: flex;
+  flex-direction: column;
+  color-scheme: light;
+}
+.boardEyebrow {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font:
+    10px "IBM Plex Mono",
+    monospace;
+  letter-spacing: 1.2px;
+  color: #59655b;
+}
+.board h2 {
+  font:
+    600 38px/0.99 "Barlow Condensed",
+    sans-serif;
+  letter-spacing: -0.4px;
+  margin: 18px 0 22px;
+}
+.stationSearch {
+  position: relative;
+}
+.stationSearch label {
+  font-weight: 500;
+  display: block;
+  margin-bottom: 8px;
+  color: #4d5c52;
+}
+.searchInput {
+  display: flex;
+  align-items: center;
+  background: #fffef7;
+  border: 1px solid #99a292;
+  gap: 8px;
+  padding: 0 12px;
+}
+.searchInput input {
+  width: 100%;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: #263d33;
+  min-height: 47px;
+  padding: 11px 0;
+  outline-offset: 6px;
+}
+.searchInput input::placeholder {
+  color: #68786a;
+}
+.searchResults {
+  position: absolute;
+  z-index: 15;
+  top: 100%;
+  left: 0;
+  right: 0;
+  max-height: 325px;
+  overflow: auto;
+  background: #fffef7;
+  box-shadow: 0 10px 24px #152d2929;
+  border: 1px solid #7e9482;
+}
+.searchResults button {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  text-align: left;
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid #d8ddcd;
+  padding: 11px 13px;
+  background: #fffef7;
+  color: #2b4336;
+  font-size: 14px;
+}
+.searchResults button:hover {
+  background: #e2e7d6;
+}
+.searchResults button span {
+  font:
+    12px "IBM Plex Mono",
+    monospace;
+}
+.searchResults p {
+  padding: 15px;
+  font-size: 14px;
+}
+.stationHeading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  padding: 20px 0 15px;
+}
+.stationHeading p {
+  font-size: 11px;
+  color: #6a7468;
+  margin-bottom: 3px;
+}
+.stationHeading h3 {
+  font-size: 19px;
+  line-height: 1.25;
+  letter-spacing: -0.5px;
+}
+.bookmark {
+  border: 1px solid #b5bdae;
+  background: transparent;
+  color: #41543e;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.bookmark[aria-pressed="true"] {
+  background: #d6dfc7;
+}
+.direction {
+  display: flex;
+  border: 1px solid #b7bfae;
+  flex: none;
+  margin-bottom: 17px;
+}
+.direction button {
+  flex: 1;
+  background: transparent;
+  border: 0;
+  color: #586a56;
+}
+.direction button[aria-pressed="true"] {
+  background: #d9dfcc;
+  color: #213822;
+}
+.departureLabels {
+  display: flex;
+  justify-content: space-between;
+  font:
+    9px "IBM Plex Mono",
+    monospace;
+  letter-spacing: 0.5px;
+  padding: 0 0 9px;
+  border-bottom: 1px solid #9ca98f;
+}
+.departure {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 15px 0;
+  border-bottom: 1px solid #d0d6c5;
+}
+.routeBullet {
+  width: 29px;
+  height: 29px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-weight: 600;
+  font-size: 15px;
+}
+.railBullet {
+  width: 29px;
+  height: 31px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 3px;
+}
+.departure > div:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+.departure > div:nth-child(2) > strong {
+  display: block;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.departure > div:nth-child(2) > span {
+  display: block;
+  margin-top: 4px;
+}
+.departure em {
+  font-size: 11px;
+  color: #9d411e;
+  font-style: normal;
+}
+.countdown {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-size: 11px;
+  color: #6a7963;
+  line-height: 1.1;
+}
+.countdown strong {
+  font:
+    600 30px/0.94 "Barlow Condensed",
+    sans-serif;
+  color: #243a2d;
+}
+.countdown > span {
+  margin-top: 3px;
+}
+.emptyBoard {
+  min-height: 200px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px 0;
+  color: #455a43;
+}
+.emptyBoard strong {
+  font-size: 16px;
+  line-height: 1.35;
+}
+.emptyBoard p {
+  line-height: 1.5;
+  color: #6f7d66;
+}
+.emptyBoard button {
+  font-size: 12px;
+  border: 1px solid #809574;
+  padding: 8px 13px;
+  background: #e3e8d7;
+  color: #284329;
+  min-height: 36px !important;
+}
+.boardLoader {
+  height: 2px;
+  width: 50px;
+  background: #9cae8e;
+  position: relative;
+  overflow: hidden;
+}
+.boardLoader:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #435c35;
+  transform: translateX(-40px);
+  animation: trackload 1.2s infinite alternate;
+}
+.boardStatus {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  margin-top: 15px;
+}
+.boardStatus button {
+  padding: 4px;
+  margin-left: auto;
+  background: none;
+  border: 0;
+  color: #6a7d5d;
+}
+.liveDot,
+.waitDot {
+  height: 6px;
+  width: 6px;
+  display: block;
+  background: #4b8051;
+  flex: none;
+}
+.waitDot {
+  background: #ab7938;
+}
+.boardBottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 10px;
+  color: #7e876f;
+}
+.boardBottom button {
+  font-size: 10px;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: #526c43;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.boardLinks {
+  display: flex;
+  gap: 9px;
+  margin-top: 17px;
+}
+.planLink {
+  background: #243a30;
+  flex: 1;
+  color: #f5f3e2 !important;
+  min-height: 45px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 500;
+}
+.planLink:hover {
+  background: #354e3e;
+}
+.boardLinks > button {
+  border: 1px solid #aab8a0;
+  background: transparent;
+  color: #46613d;
+  padding: 9px 12px;
+}
+.feedback {
+  color: #78836a;
+  line-height: 1.45;
+  margin-top: 12px !important;
+  overflow-wrap: anywhere;
+}
+.moreDepartures {
+  background: none;
+  border: 0;
+  border-bottom: 1px solid #ced4c2;
+  color: #526b45;
+  text-align: left;
+  padding: 10px 0;
+}
+.notice,
+.outsideNote {
+  font-size: 12px;
+  color: #82663f;
+  line-height: 1.4;
+  margin: 9px 0 !important;
+}
+.outsideNote {
+  padding: 9px 11px;
+  background: #e5e5d2;
+}
+.connections {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 100px;
+  padding: 77px 0 67px;
+  border-bottom: 1px solid #43534b;
+}
+.connectionIntro h2 {
+  font:
+    600 57px/0.96 "Barlow Condensed",
+    sans-serif;
+  letter-spacing: -0.6px;
+  margin-top: 17px;
+}
+.connectionIntro > p:not(.overline) {
+  font-size: 15px;
+  color: #b5c3b8;
+  max-width: 380px;
+  margin-top: 22px;
+}
+.connectionIntro > a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border-bottom: 1px solid #687965;
+  margin-top: 25px;
+  padding: 10px 0;
+  font-size: 14px;
+  color: #e2e6cb;
+  max-width: 360px;
+}
+.connectionIntro > a span {
+  font-size: 24px;
+  font-weight: 400;
+  color: #e9b83e;
+}
+.networkRows {
+  padding-top: 4px;
+}
+.networkRows button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-height: 94px;
+  padding: 22px 0;
+  border: 0;
+  border-bottom: 1px solid #42584a;
+  background: none;
+  text-align: left;
+  color: #edf0de;
+}
+.networkRows button:first-child {
+  border-top: 1px solid #42584a;
+}
+.networkRows button:hover {
+  background: #1e322c;
+  padding-left: 12px;
+}
+.networkNumber {
+  font:
+    11px "IBM Plex Mono",
+    monospace;
+  color: #93a687;
+}
+.networkStripe {
+  height: 38px;
+  width: 5px;
+  display: block;
+  flex: none;
+}
+.networkRows button > span:nth-of-type(3) {
+  flex: 1;
+}
+.networkRows strong {
+  display: block;
+  font:
+    600 27px "Barlow Condensed",
+    sans-serif;
+}
+.networkRows button > span > span {
+  display: block;
+  color: #9fb29a;
+  font-size: 13px;
+  margin-top: 2px;
+}
+.networkRows button > svg {
+  color: #a1b196;
+}
+.networkRows > p {
+  line-height: 1.5;
+  margin-top: 16px;
+  max-width: 430px;
+}
+.about {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 100px;
+  padding: 50px 0 65px;
+}
+.about h2 {
+  font:
+    500 30px/1.1 "IBM Plex Sans",
+    sans-serif;
+  letter-spacing: -1px;
+  margin-top: 20px;
+}
+.aboutDetails details {
+  border-bottom: 1px solid #405448;
+}
+.aboutDetails summary {
+  cursor: pointer;
+  position: relative;
+  padding: 17px 30px 17px 0;
+  list-style: none;
+  font-size: 14px;
+}
+.aboutDetails summary::-webkit-details-marker {
+  display: none;
+}
+.aboutDetails summary:after {
+  content: "+";
+  position: absolute;
+  right: 0;
+  font-size: 22px;
+  line-height: 1;
+}
+.aboutDetails details[open] summary:after {
+  content: "−";
+}
+.aboutDetails p {
+  font-size: 13px;
+  color: #acbda7;
+  padding-bottom: 20px;
+  line-height: 1.65;
+}
+.footer {
+  padding: 35px 4% 40px;
+  border-top: 1px solid #3e5146;
+  display: flex;
+  align-items: center;
+  gap: 45px;
+  justify-content: space-between;
+  background: #102020;
+}
+.footer .brand {
+  font-size: 22px;
+}
+.footer p {
+  font-size: 11px;
+  color: #9bad95;
+}
+.footer > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11px;
+  color: #c0ccb1;
+}
+.footerCode {
+  font:
+    10px "IBM Plex Mono",
+    monospace;
+  letter-spacing: 2px;
+  color: #8da17f;
+  writing-mode: vertical-rl;
+}
+@media (min-width: 1500px) {
+  .experienceBody {
+    grid-template-columns: minmax(0, 1fr) 390px;
+  }
+  .sceneWrap {
+    min-height: 700px;
+  }
+  .board {
+    padding: 30px;
+  }
+  .board h2 {
+    font-size: 42px;
+  }
+  .departure {
+    padding: 18px 0;
+  }
+  .departure > div:nth-child(2) > strong {
+    font-size: 16px;
+  }
+}
+@media (max-width: 1100px) {
+  .navigation {
+    gap: 20px;
+  }
+  .header {
+    gap: 15px;
+  }
+  .introSide {
+    min-width: 310px;
+  }
+  .introSide h2 {
+    font-size: 21px;
+  }
+  .experienceBody {
+    grid-template-columns: minmax(0, 1fr) 320px;
+  }
+  .board {
+    padding: 23px 21px;
+  }
+  .tableCaption span {
+    display: none;
+  }
+  .systemTabs button {
+    padding: 0 23px;
+  }
+  .connections,
+  .about {
+    gap: 50px;
+  }
+  .dragHint {
+    display: none;
+  }
+  .sceneWrap {
+    min-height: 650px;
+  }
+  .sceneTitle h3 {
+    font-size: 26px;
+  }
+  .sceneTitle {
+    left: 20px;
+    top: 20px;
+  }
+  .sceneActions {
+    top: 75px;
+    right: 15px;
+  }
+  .sceneAnnotation {
+    left: 20px;
+    bottom: 98px;
+  }
+  .sceneAnnotation strong {
+    max-width: 230px;
+    line-height: 1.5;
+  }
+  .sceneAnnotation > span:last-child {
+    max-width: 230px;
+    line-height: 1.4;
+  }
+  .sceneFootnote {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .footer {
+    gap: 25px;
+  }
+}
+@media (max-width: 800px) {
+  .header {
+    height: 78px;
+    padding: 0 5%;
+  }
+  .brand {
+    font-size: 21px;
+  }
+  .brandMark {
+    width: 34px;
+    height: 37px;
+  }
+  .navigation {
+    display: none;
+  }
+  .savedButton {
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+  .main {
+    padding: 0 5%;
+  }
+  .intro {
+    padding: 33px 0 28px;
+    align-items: flex-start;
+    gap: 22px;
+  }
+  .intro h1 {
+    font-size: 77px;
+  }
+  .introSide {
+    min-width: 0;
+    max-width: 250px;
+    padding-top: 5px;
+  }
+  .introSide h2 {
+    font-size: 19px;
+    line-height: 1.2;
+  }
+  .introSide p {
+    font-size: 13px;
+  }
+  .cityTime {
+    margin-bottom: 20px;
+    font-size: 10px;
+  }
+  .regionKey {
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    font-size: 10px;
+    margin-top: 15px;
+  }
+  .experienceBody {
+    grid-template-columns: 1fr;
+  }
+  .sceneWrap {
+    min-height: 520px;
+  }
+  .sceneActions {
+    top: 20px;
+  }
+  .sceneAnnotation {
+    bottom: 95px;
+  }
+  .sceneTitle h3 {
+    font-size: 31px;
+  }
+  .sceneFootnote {
+    flex-direction: row;
+    align-items: center;
+    padding: 12px 20px;
+  }
+  .board {
+    border-left: 0;
+    border-top: 1px solid #66766c;
+    padding: 28px 30px;
+  }
+  .board h2 {
+    font-size: 40px;
+  }
+  .board h2 br {
+    display: none;
+  }
+  .board .stationSearch {
+    max-width: none;
+  }
+  .departure {
+    padding: 17px 0;
+  }
+  .departure > div:nth-child(2) > strong {
+    font-size: 16px;
+  }
+  .departure > div:nth-child(2) > span {
+    font-size: 12px;
+  }
+  .routeBullet {
+    width: 34px;
+    height: 34px;
+    font-size: 18px;
+  }
+  .railBullet {
+    width: 34px;
+    height: 35px;
+  }
+  .countdown strong {
+    font-size: 35px;
+  }
+  .stationHeading h3 {
+    font-size: 24px;
+  }
+  .stationSearch label {
+    font-size: 14px;
+  }
+  .searchInput input {
+    font-size: 16px;
+    min-height: 50px;
+  }
+  .direction button {
+    font-size: 14px;
+    min-height: 42px !important;
+  }
+  .boardEyebrow {
+    font-size: 11px;
+  }
+  .departureLabels {
+    font-size: 10px;
+  }
+  .boardStatus {
+    font-size: 13px;
+  }
+  .boardBottom,
+  .boardBottom button {
+    font-size: 12px;
+  }
+  .feedback {
+    font-size: 12px;
+  }
+  .planLink {
+    font-size: 15px;
+    min-height: 48px;
+  }
+  .moreDepartures {
+    font-size: 14px;
+    min-height: 44px !important;
+  }
+  .emptyBoard p {
+    font-size: 14px;
+  }
+  .emptyBoard button {
+    font-size: 14px;
+    min-height: 44px !important;
+  }
+  .connections {
+    gap: 35px;
+    padding: 52px 0;
+  }
+  .connectionIntro h2 {
+    font-size: 44px;
+  }
+  .networkRows strong {
+    font-size: 24px;
+  }
+  .networkRows button {
+    gap: 13px;
+    padding: 18px 0;
+  }
+  .networkRows button > span > span {
+    font-size: 11px;
+  }
+  .networkRows > p {
+    font-size: 11px;
+  }
+  .about {
+    gap: 35px;
+    padding: 40px 0;
+  }
+  .about .overline {
+    font-size: 10px;
+    max-width: 230px;
+  }
+  .about h2 {
+    font-size: 26px;
+  }
+  .aboutDetails summary {
+    font-size: 13px;
+  }
+  .footer {
+    flex-wrap: wrap;
+    padding: 30px 5%;
+  }
+  .footer p {
+    flex: 1;
+    min-width: 200px;
+  }
+  .footer > div {
+    flex-direction: row;
+    gap: 20px;
+  }
+  .footerCode {
+    writing-mode: unset;
+    margin-left: auto;
+  }
+}
+@media (max-width: 540px) {
+  .root {
+    font-size: 16px;
+  }
+  .header {
+    height: 73px;
+  }
+  .savedButton span {
+    font-size: 12px;
+  }
+  .savedButton {
+    border: 0;
+    padding: 8px 0;
+  }
+  .savedButton svg {
+    width: 18px;
+  }
+  .intro {
+    display: block;
+    padding: 30px 0 25px;
+  }
+  .intro h1 {
+    letter-spacing: -0.6px;
+    margin-top: 14px;
+  }
+  .overline {
+    font-size: 9px;
+    letter-spacing: 1.3px;
+  }
+  .introSide {
+    max-width: none;
+    display: flex;
+    flex-direction: column;
+    padding-top: 23px;
+  }
+  .cityTime {
+    position: absolute;
+    right: 5%;
+    top: 106px;
+    font-size: 9px;
+    letter-spacing: 0.2px;
+    gap: 7px;
+  }
+  .cityTime > span:nth-child(2) {
+    display: none;
+  }
+  .introSide h2 {
+    font-size: 19px;
+    letter-spacing: -0.2px;
+    margin: 0 0 8px;
+  }
+  .introSide p {
+    font-size: 14px;
+  }
+  .introSide p br {
+    display: none;
+  }
+  .regionKey {
+    margin-top: 18px;
+    gap: 18px;
+    font-size: 10px;
+  }
+  .regionKey i {
+    height: 12px;
+  }
+  .experienceHeader {
+    height: 60px;
+    padding: 0;
+  }
+  .systemTabs {
+    width: 100%;
+  }
+  .systemTabs button {
+    flex: 1;
+    justify-content: center;
+  }
+  .systemTabs button:last-child {
+    border-right: 0;
+  }
+  .systemLine {
+    height: 15px;
+    width: 4px;
+  }
+  .tableCaption {
+    display: none;
+  }
+  .sceneTitle {
+    left: 19px;
+    top: 20px;
+  }
+  .sceneTitle > span {
+    font-size: 9px;
+    letter-spacing: 0.6px;
+  }
+  .sceneTitle h3 {
+    font-size: 27px;
+  }
+  .sceneActions {
+    flex-direction: column;
+    gap: 6px;
+  }
+  .sceneActions button {
+    width: 36px;
+    min-height: 36px;
+  }
+  .sceneActions svg {
+    width: 18px;
+  }
+  .viewTools {
+    left: 15px;
+    right: 15px;
+    bottom: 18px;
+  }
+  .viewTools > div {
+    width: 100%;
+    justify-content: stretch;
+  }
+  .viewTools button {
+    padding: 12px 13px;
+    justify-content: center;
+    flex: 1;
+    font-size: 12px;
+  }
+  .viewTools button svg {
+    width: 18px;
+  }
+  .sceneAnnotation {
+    left: 19px;
+    bottom: 90px;
+    gap: 6px;
+    max-width: calc(100% - 38px);
+  }
+  .sceneAnnotation strong {
+    font-size: 9px;
+    max-width: none;
+    line-height: 1.4;
+  }
+  .sceneAnnotation > span:last-child {
+    max-width: 270px;
+  }
+  .sceneFootnote {
+    padding: 12px 14px;
+    gap: 10px;
+  }
+  .sceneFootnote > span {
+    align-items: flex-start;
+  }
+  .boardEyebrow {
+    font-size: 10px;
+  }
+  .board h2 {
+    font-size: 38px;
+    margin: 16px 0 24px;
+    max-width: 280px;
+  }
+  .stationHeading h3 {
+    font-size: 23px;
+  }
+  .stationSearch label {
+    font-size: 13px;
+  }
+  .stationHeading p {
+    font-size: 12px;
+  }
+  .departure {
+    gap: 12px;
+  }
+  .departure > div:nth-child(2) > strong {
+    font-size: 15px;
+  }
+  .departure > div:nth-child(2) > span {
+    font-size: 11px;
+  }
+  .connections {
+    grid-template-columns: 1fr;
+    gap: 30px;
+    padding: 45px 0;
+  }
+  .connectionIntro h2 {
+    font-size: 54px;
+    margin-top: 15px;
+  }
+  .connectionIntro > p:not(.overline) {
+    font-size: 15px;
+    max-width: 310px;
+  }
+  .connectionIntro > a {
+    max-width: none;
+    font-size: 13px;
+  }
+  .networkRows strong {
+    font-size: 28px;
+  }
+  .networkRows button > span > span {
+    font-size: 12px;
+  }
+  .networkRows button {
+    min-height: 94px;
+    gap: 16px;
+  }
+  .networkRows > p {
+    font-size: 12px;
+  }
+  .about {
+    grid-template-columns: 1fr;
+    gap: 22px;
+    padding: 37px 0 40px;
+  }
+  .about h2 {
+    font-size: 30px;
+    line-height: 1.1;
+  }
+  .about .overline {
+    font-size: 9px;
+    max-width: none;
+  }
+  .aboutDetails summary {
+    font-size: 15px;
+    padding: 18px 30px 18px 0;
+  }
+  .aboutDetails p {
+    font-size: 14px;
+  }
+  .footer {
+    gap: 25px;
+  }
+  .footer p {
+    width: 100%;
+    flex: none;
+    font-size: 12px;
+    min-width: 0;
+  }
+  .footer > div {
+    gap: 16px;
+    font-size: 11px;
+    flex-wrap: wrap;
+  }
+  .footerCode {
+    display: none;
+  }
+  .vehicleDetail {
+    left: 18px;
+    top: 110px;
+    width: 230px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .root * {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Shared readable typography and isolation from the subway workspace styles. */
+.root h2,
+.root h3 {
+  font-family: "IBM Plex Sans", sans-serif;
+}
+.root .intro h1,
+.root .sceneTitle h3,
+.root .board h2,
+.root .connectionIntro h2,
+.root .networkRows strong {
+  font-family: "Barlow Condensed", sans-serif;
+}
+.header {
+  max-width: none;
+  flex-wrap: nowrap;
+}
+.navigation a {
+  padding: 0;
+  font-size: 14px;
+  font-weight: 400;
+  border-radius: 0;
+}
+.board {
+  position: relative;
+  top: auto;
+  border-radius: 0;
+  border-top: 0;
+  border-bottom: 0;
+  border-right: 0;
+  gap: 0;
+}
+.stationSearch label {
+  margin-top: 0;
+}
+.introSide h2 {
+  font-weight: 500;
+}
+.stationHeading h3 {
+  font-weight: 600;
+}
+.searchInput input {
+  font-size: 16px;
+}
+.stationSearch label {
+  font-size: 14px;
+}
+.departure > div:nth-child(2) > strong {
+  font-size: 16px;
+}
+.departure > div:nth-child(2) > span {
+  font-size: 12px;
+}
+.boardStatus {
+  font-size: 13px;
+}
+.boardBottom,
+.boardBottom button {
+  font-size: 12px;
+}
+.feedback {
+  font-size: 12px;
+}
+.sceneFootnote {
+  font-size: 12px;
+}
+.sceneAnnotation > span:last-child {
+  font-size: 12px;
+}
+.emptyBoard p {
+  font-size: 14px;
+}
+.boardStatus button {
+  min-width: 44px;
+  min-height: 44px !important;
+}
+.boardBottom button {
+  min-height: 44px !important;
+}
+.sceneActions button {
+  min-width: 44px;
+  min-height: 44px;
+}
+.planLink {
+  font-size: 14px;
+}
+.moreDepartures {
+  min-height: 44px !important;
+  font-size: 14px;
+}
+.intro {
+  padding-top: 33px;
+  padding-bottom: 30px;
+}
+.intro h1 {
+  font-size: clamp(72px, 7.2vw, 112px);
+}
+.sceneWrap {
+  min-height: 600px;
+}
+.sceneTitle {
+  top: 24px;
+}
+.sceneTitle h3 {
+  max-width: 330px;
+}
+.networkRows > p {
+  color: #a2b59b;
+  font-size: 13px;
+}
+.footer p,
+.footer > div {
+  font-size: 12px;
+}
+@media (max-width: 540px) {
+  .intro h1 {
+    font-size: clamp(74px, 20vw, 100px);
+  }
+  .intro {
+    padding-top: 30px;
+  }
+  .header {
+    padding: 0 5%;
+  }
+  .sceneTitle h3 {
+    max-width: 250px;
+  }
+  .sceneFootnote {
+    font-size: 11px;
+    align-items: flex-start;
+  }
+  .sceneAnnotation > span:last-child {
+    font-size: 11px;
+  }
+  .boardBottom,
+  .boardBottom button {
+    font-size: 11px;
+  }
+  .board {
+    border-top: 1px solid #66766c;
+  }
+  .feedback {
+    font-size: 12px;
+  }
+}
+
+/* Compact screens keep the map and departure board in the same reading order. */
+.mobileNav {
+  display: none;
+}
+.sceneFootnoteActions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex: none;
+}
+.sceneFootnoteActions button {
+  background: #d7dfc5;
+  color: #233d32;
+  border: 1px solid #d7dfc5;
+  font-size: 12px;
+  padding: 6px 10px;
+  min-height: 36px;
+}
+.systemTabs button {
+  white-space: nowrap;
+}
+@media (max-width: 1000px) {
+  .experienceBody {
+    grid-template-columns: 1fr;
+  }
+  .board {
+    border-left: 0;
+    border-top: 1px solid #66766c;
+    padding: 28px 30px;
+  }
+  .sceneWrap {
+    height: 570px;
+    min-height: 570px;
+    flex: none;
+  }
+  .sceneActions {
+    top: 22px;
+  }
+  .sceneFootnote {
+    flex-direction: row;
+    align-items: center;
+  }
+  .navigation {
+    gap: 18px;
+  }
+  .navigation a {
+    font-size: 13px;
+  }
+  .introSide {
+    min-width: 0;
+  }
+  .introSide h2 {
+    font-size: 19px;
+  }
+  .board h2 br {
+    display: none;
+  }
+  .board h2 {
+    font-size: 38px;
+  }
+  .departure > div:nth-child(2) > strong {
+    font-size: 16px;
+  }
+  .boardStatus,
+  .boardBottom {
+    font-size: 14px;
+  }
+  .mobileNav {
+    position: fixed;
+    z-index: 40;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #142b26f5;
+    backdrop-filter: blur(12px);
+    border-top: 1px solid #70816a;
+    display: flex;
+    justify-content: space-around;
+    padding: 5px 10px calc(5px + env(safe-area-inset-bottom));
+    gap: 0;
+  }
+  .mobileNav a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 48px;
+    font-size: 13px;
+    color: #e6ecd7;
+    padding: 8px 12px;
+    font-weight: 500;
+    flex: 1;
+  }
+  .mobileNav a:hover {
+    background: #294135;
+  }
+  .footer {
+    padding-bottom: 40px;
+  }
+  .sceneFootnoteActions button {
+    min-height: 44px;
+  }
+}
+@media (max-width: 540px) {
+  .systemTabs button {
+    padding: 0 7px;
+    gap: 6px;
+    font-size: 13px;
+  }
+  .sceneWrap {
+    height: 440px;
+    min-height: 440px;
+  }
+  .sceneActions {
+    top: 92px;
+  }
+  .board {
+    padding: 25px 21px;
+  }
+  .board h2 br {
+    display: initial;
+  }
+  .boardStatus {
+    font-size: 12px;
+  }
+  .mobileNav a {
+    font-size: 12px;
+    padding: 8px 7px;
+    gap: 6px;
+  }
+  .sceneFootnote {
+    flex-wrap: wrap;
+  }
+  .sceneFootnoteActions {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .sceneFootnoteActions a {
+    margin-left: auto;
+  }
+}
+
+/* A paper map key keeps labels readable over the detailed city miniature. */
+.cityAnnotation {
+  background: #edf0e2ed;
+  border-left: 2px solid #526e5b;
+  padding: 12px 14px;
+  max-width: 320px;
+  box-shadow: 0 4px 15px #24493d10;
+}
+.cityAnnotation .annotationRule {
+  display: none;
+}
+.cityAnnotation strong,
+.cityAnnotation > span:last-child {
+  max-width: none;
+  line-height: 1.45;
+}
+@media (max-width: 540px) {
+  .cityAnnotation {
+    max-width: 265px;
+    padding: 9px 11px;
+  }
+  .cityAnnotation > span:last-child {
+    font-size: 11px;
+  }
+}
+
+/* NYC wayfinding: a legible station-sign wordmark and generous touch controls. */
+.savedControl {
+  margin-left: auto;
+}
+.brandMark {
+  width: 48px;
+  height: 44px;
+  flex: none;
+}
+.brandMark svg {
+  width: 100%;
+  height: 100%;
+}
+.brandCity {
+  font-size: 10px;
+  letter-spacing: 1.6px;
+  line-height: 1.5;
+  margin-top: 3px;
+}
+.header {
+  border-top: 3px solid #e7b541;
+}
+.searchResults button[aria-selected="true"] {
+  background: #e2e7d6;
+  box-shadow: inset 3px 0 #365444;
+}
+.searchResults {
+  overscroll-behavior: contain;
+}
+.searchInput input {
+  min-width: 0;
+}
+.bookmark {
+  width: 44px;
+  min-width: 44px;
+  min-height: 44px !important;
+}
+.direction button {
+  min-height: 44px !important;
+  font-size: 14px;
+}
+.departureLabels {
+  font-size: 10px;
+  color: #56634e;
+}
+.departure > div:nth-child(2) > span {
+  color: #53634b;
+}
+.boardBottom,
+.feedback {
+  color: #556449;
+}
+.sceneFootnote {
+  line-height: 1.5;
+}
+.planLink {
+  padding: 10px;
+  text-align: center;
+}
+.root :focus-visible {
+  outline-color: #d5a323;
+  outline-offset: 3px;
+}
+.board :focus-visible {
+  outline-color: #365e4b;
+}
+.root button:not(:disabled):hover {
+  filter: none;
+}
+@media (max-width: 1000px) {
+  .root {
+    padding-bottom: calc(62px + env(safe-area-inset-bottom));
+  }
+  .board {
+    scroll-margin-top: 20px;
+  }
+  .bookmark,
+  .sceneActions button {
+    min-width: 48px;
+    min-height: 48px !important;
+  }
+}
+@media (max-width: 540px) {
+  .brand {
+    font-size: 22px;
+    gap: 9px;
+  }
+  .brandCity {
+    font-size: 9px;
+    letter-spacing: 1.35px;
+  }
+  .brandMark {
+    width: 46px;
+    height: 42px;
+  }
+  .header {
+    gap: 8px;
+  }
+  .sceneFootnote a {
+    font-size: 12px;
+    padding: 8px 0;
+  }
+  .sceneActions {
+    right: 10px;
+  }
+  .boardBottom {
+    flex-wrap: wrap;
+    column-gap: 10px;
+    font-size: 12px;
+  }
+  .boardBottom button {
+    font-size: 12px;
+  }
+  .mobileNav a {
+    min-width: 0;
+  }
+}
+@media (max-width: 360px) {
+  .brand {
+    font-size: 19px;
+  }
+  .brandMark {
+    width: 40px;
+  }
+  .savedButton {
+    gap: 4px;
+  }
+  .intro h1 {
+    font-size: 20vw;
+  }
+  .regionKey {
+    gap: 11px;
+  }
+  .board {
+    padding: 22px 16px;
+  }
+  .viewTools button {
+    padding: 10px 6px;
+    font-size: 11px;
+    gap: 5px;
+  }
+  .mobileNav a {
+    flex-direction: column;
+    font-size: 11px;
+    gap: 2px;
+  }
+}
+
+.touchHint {
+  display: none;
+}
+@media (max-width: 1000px) {
+  .sceneFootnote {
+    flex-wrap: wrap;
+  }
+  .sceneFootnoteActions {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 12px;
+  }
+  .touchHint {
+    display: inline;
+    font-size: 12px;
+    color: #d6e1cd;
+  }
+  .sceneFootnoteActions a {
+    margin-left: auto;
+  }
+}
+
+/* Live trip details sit below the canvas so they never cover the map on phones. */
+.trainPanel {
+  padding: 26px 28px;
+  background: #f3f0e6;
+  color: #20332e;
+  border-top: 4px solid var(--system-accent);
+}
+.trainPanelHeading,
+.trainDestination,
+.fleetHeading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+}
+.trainPanel .overline {
+  color: #53645a;
+  font-size: 10px;
+  letter-spacing: 1.4px;
+}
+.trainPanel h3 {
+  font:
+    600 37px/1.15 "Barlow Condensed",
+    sans-serif;
+  margin-top: 6px;
+}
+.trainPanel button {
+  color: #20332e;
+  background: transparent;
+  border: 0;
+}
+.trainPanelHeading > button {
+  padding: 8px;
+  border: 1px solid #b8c1b5;
+  font-size: 12px;
+}
+.trainPanelHeading > button span {
+  margin-left: 8px;
+  font-size: 20px;
+}
+.trainDestination {
+  padding-top: 12px;
+  align-items: baseline;
+}
+.trainDestination > span {
+  font-weight: 600;
+  font-size: 17px;
+}
+.trainDestination button {
+  text-align: right;
+  text-decoration: underline;
+  font-size: 12px;
+  flex: none;
+}
+.trainPosition {
+  color: #5b6b60;
+  font-size: 12px;
+  margin: 4px 0 19px !important;
+}
+.stopTimeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.stopTimeline li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 12px minmax(0, 1fr) auto;
+  gap: 15px;
+  padding: 14px 0;
+  border-top: 1px solid #d0d4c8;
+}
+.timelineDot {
+  width: 9px;
+  height: 9px;
+  border: 2px solid #315545;
+  background: #f3f0e6;
+  border-radius: 50%;
+  margin-top: 8px;
+  z-index: 1;
+}
+.stopTimeline li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 27px;
+  bottom: -22px;
+  left: 4px;
+  width: 1px;
+  background: #9aac99;
+}
+.stopTimeline li > div {
+  min-width: 0;
+}
+.stopTimeline small {
+  display: block;
+  font:
+    10px "IBM Plex Mono",
+    monospace;
+  color: #5a6b5c;
+}
+.stopTimeline li > div > button {
+  font-weight: 600;
+  padding: 4px 0;
+  text-align: left;
+  min-height: 44px;
+  font-size: 16px;
+}
+.stopTimeline li > div > button span {
+  color: #61745f;
+}
+.stopTimeline li > div > span {
+  display: block;
+  font-size: 11px;
+  color: #61745f;
+}
+.stopTimeline time {
+  text-align: right;
+  white-space: nowrap;
+}
+.stopTimeline time strong {
+  display: block;
+  font:
+    600 30px/1.1 "Barlow Condensed",
+    sans-serif;
+}
+.stopTimeline time span {
+  font:
+    10px "IBM Plex Mono",
+    monospace;
+  color: #596959;
+}
+.trainDisclaimer,
+.trainNoPrediction {
+  color: #596959;
+  font-size: 12px;
+  line-height: 1.6;
+  margin-top: 14px !important;
+}
+.liveFleet {
+  padding: 24px 28px;
+  background: #182e29;
+  border-top: 1px solid #4d6758;
+}
+.fleetHeading {
+  align-items: flex-end;
+  padding-bottom: 18px;
+}
+.fleetHeading .overline {
+  color: #b4c1af;
+  font-size: 9px;
+}
+.fleetHeading h3 {
+  font:
+    600 29px "Barlow Condensed",
+    sans-serif;
+  margin-top: 6px;
+}
+.fleetHeading > span {
+  color: #bac7b6;
+  font:
+    10px "IBM Plex Mono",
+    monospace;
+  max-width: 120px;
+  text-align: right;
+}
+.fleetList {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 22px;
+}
+.fleetList > button {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) 14px;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 0;
+  background: transparent;
+  border: 0;
+  border-top: 1px solid #3d5748;
+  color: #f1f1dd;
+  text-align: left;
+}
+.fleetList > button:hover,
+.fleetList > button[aria-pressed="true"] {
+  background: #294338;
+}
+.fleetNumber {
+  font:
+    600 21px "Barlow Condensed",
+    sans-serif;
+  color: var(--system-accent);
+}
+.fleetList strong {
+  display: block;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.fleetList small {
+  display: block;
+  font-size: 11px;
+  color: #b1c3ab;
+  line-height: 1.5;
+  margin-top: 4px;
+}
+.fleetNote,
+.fleetEmpty {
+  font-size: 12px;
+  color: #afc2a8;
+  line-height: 1.6;
+  margin-top: 16px !important;
+}
+.trackDeparture {
+  display: block;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid #728775;
+  color: #264e3d;
+  font-size: 12px;
+  text-align: left;
+  padding: 6px 0;
+  margin-top: 5px;
+}
+@media (max-width: 1100px) and (min-width: 801px) {
+  .fleetList {
+    grid-template-columns: 1fr;
+  }
+  .trainDestination {
+    flex-wrap: wrap;
+    gap: 0;
+  }
+}
+@media (max-width: 540px) {
+  .trainPanel,
+  .liveFleet {
+    padding: 22px 18px;
+  }
+  .fleetList {
+    grid-template-columns: 1fr;
+  }
+  .trainDestination {
+    flex-wrap: wrap;
+    gap: 0;
+  }
+  .trainDestination button {
+    text-align: left;
+  }
+  .stopTimeline li {
+    gap: 9px;
+  }
+  .stopTimeline li > div > button {
+    font-size: 15px;
+  }
+}
+
+/* Two clear rows on a phone: context first, actions together underneath. */
+@media (max-width: 540px) {
+  .sceneFootnote {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(112px, 0.8fr);
+    align-items: start;
+    gap: 8px 16px;
+    padding: 12px 14px;
+  }
+  .sceneFootnote > span {
+    grid-column: 1;
+    grid-row: 1;
+    min-width: 0;
+    line-height: 1.45;
+  }
+  .sceneFootnoteActions {
+    display: contents;
+  }
+  .sceneFootnoteActions .touchHint {
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+  .sceneFootnoteActions button {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: start;
+    min-height: 44px;
+  }
+  .sceneFootnoteActions a {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: start;
+    align-self: center;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin: 0;
+    padding: 8px 0;
+  }
+  .trainPanelHeading {
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .trainPanel h3 {
+    font-size: 33px;
+  }
+  .trainDestination {
+    gap: 4px;
+  }
+  .stopTimeline li {
+    padding: 12px 0;
+  }
+  .fleetHeading {
+    gap: 12px;
+  }
+  .fleetHeading > span {
+    max-width: 108px;
+    line-height: 1.45;
+  }
+}

@@ -1,0 +1,20 @@
+PASS {"check":"official station catalogue and separate agency IDs"}
+(node:5) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS {"check":"subway departure and location contract","status":"live","departures":20,"vehicles":0,"sourceTimestamp":1797982443}
+PASS {"check":"lirr departure and location contract","status":"live","departures":20,"vehicles":43,"sourceTimestamp":1797982446}
+PASS {"check":"mnr departure and location contract","status":"live","departures":34,"vehicles":60,"sourceTimestamp":1797982448}
+PASS {"check":"invalid input rejected","path":"/api/rail?system=amtrak"}
+PASS {"check":"invalid input rejected","path":"/api/rail?system=mnr&station=not-a-station"}
+PASS {"check":"invalid input rejected","path":"/api/rail?system=lirr&station="}
+PASS {"check":"invalid input rejected","path":"/api/region-subway?station=nope"}
+PASS {"check":"invalid input rejected","path":"/api/region-subway?station=631&direction=E"}
+PASS {"check":"lirr recorded official payload expires safely and refresh failure hides live values"}
+PASS {"check":"mnr recorded official payload expires safely and refresh failure hides live values"}
+{
+  "ok": true,
+  "checks": 11,
+  "mode": "direct route handlers",
+  "base": null,
+  "requireLive": true
+}

@@ -1,6 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect x="2" y="6" width="56" height="56" rx="14" fill="#F6BC26"/>
-  <text x="30" y="49" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="40" font-weight="900" fill="#101418">S</text>
-  <circle cx="52" cy="12" r="11" fill="#080e18"/>
-  <path d="M47 17 L57 7 M50 7 H57 V14" stroke="#F6BC26" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="72" fill="#132522"/><rect x="76" y="76" width="360" height="360" rx="12" fill="#e7b541"/><text x="251" y="286" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="900" font-size="137" letter-spacing="-9" fill="#132522">NYC</text><path d="M120 328h272" stroke="#132522" stroke-width="14"/><path d="M120 355h70m31 0h70m31 0h70" stroke="#132522" stroke-width="8"/></svg>

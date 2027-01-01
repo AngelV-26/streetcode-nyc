@@ -1,0 +1,21 @@
+PASS {"path":"/release.json?verify=2.4.0","status":200}
+PASS {"path":"/","status":200,"securityHeaders":"passed"}
+PASS {"path":"/subway","status":200}
+PASS {"path":"/streetcode-production-2.4.zip","status":404}
+PASS {"path":"/review.html","status":404}
+PASS {"path":"/commutes","status":200}
+PASS {"path":"/api/commutes/config","status":200,"backgroundPushConfigured":false}
+PASS {"path":"/api/arrivals?feed=numbered","status":200,"predictions":3885}
+PASS {"path":"/api/arrivals?feed=ace","status":200,"predictions":1324}
+PASS {"path":"/api/arrivals?feed=bdfm","status":200,"predictions":1745}
+PASS {"path":"/api/arrivals?feed=g","status":200,"predictions":302}
+PASS {"path":"/api/arrivals?feed=jz","status":200,"predictions":351}
+PASS {"path":"/api/arrivals?feed=l","status":200,"predictions":550}
+PASS {"path":"/api/arrivals?feed=nqrw","status":200,"predictions":1483}
+PASS {"path":"/api/arrivals?feed=si","status":200,"predictions":86}
+PASS {"path":"/api/alerts?format=json","status":200,"alerts":215}
+PASS {"path":"/api/alerts?format=protobuf","status":200,"alerts":215}
+PASS {"path":"/api/journey?from=L03&to=L01&readyIn=3","status":200,"found":true,"feedsChecked":8}
+PASS {"path":"/api/rail?system=lirr&station=237","status":"live","departures":13,"reportedVehicles":32,"trainsWithNextStops":32}
+PASS {"path":"/api/rail?system=mnr&station=1","status":"live","departures":14,"reportedVehicles":24,"trainsWithNextStops":23}
+All 20 production checks passed.

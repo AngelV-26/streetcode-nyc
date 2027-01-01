@@ -1,0 +1,107 @@
+{
+  "checkedAt": "2027-01-01T01:51:34.664Z",
+  "base": "https://streetcodenyc.angelovasquez.net",
+  "passed": 20,
+  "checks": [
+    {
+      "path": "/release.json?verify=2.4.0",
+      "status": 200
+    },
+    {
+      "path": "/",
+      "status": 200,
+      "securityHeaders": "passed"
+    },
+    {
+      "path": "/subway",
+      "status": 200
+    },
+    {
+      "path": "/streetcode-production-2.4.zip",
+      "status": 404
+    },
+    {
+      "path": "/review.html",
+      "status": 404
+    },
+    {
+      "path": "/commutes",
+      "status": 200
+    },
+    {
+      "path": "/api/commutes/config",
+      "status": 200,
+      "backgroundPushConfigured": false
+    },
+    {
+      "path": "/api/arrivals?feed=numbered",
+      "status": 200,
+      "predictions": 3885
+    },
+    {
+      "path": "/api/arrivals?feed=ace",
+      "status": 200,
+      "predictions": 1324
+    },
+    {
+      "path": "/api/arrivals?feed=bdfm",
+      "status": 200,
+      "predictions": 1745
+    },
+    {
+      "path": "/api/arrivals?feed=g",
+      "status": 200,
+      "predictions": 302
+    },
+    {
+      "path": "/api/arrivals?feed=jz",
+      "status": 200,
+      "predictions": 351
+    },
+    {
+      "path": "/api/arrivals?feed=l",
+      "status": 200,
+      "predictions": 550
+    },
+    {
+      "path": "/api/arrivals?feed=nqrw",
+      "status": 200,
+      "predictions": 1483
+    },
+    {
+      "path": "/api/arrivals?feed=si",
+      "status": 200,
+      "predictions": 86
+    },
+    {
+      "path": "/api/alerts?format=json",
+      "status": 200,
+      "alerts": 215
+    },
+    {
+      "path": "/api/alerts?format=protobuf",
+      "status": 200,
+      "alerts": 215
+    },
+    {
+      "path": "/api/journey?from=L03&to=L01&readyIn=3",
+      "status": 200,
+      "found": true,
+      "feedsChecked": 8
+    },
+    {
+      "path": "/api/rail?system=lirr&station=237",
+      "status": "live",
+      "departures": 13,
+      "reportedVehicles": 32,
+      "trainsWithNextStops": 32
+    },
+    {
+      "path": "/api/rail?system=mnr&station=1",
+      "status": "live",
+      "departures": 14,
+      "reportedVehicles": 24,
+      "trainsWithNextStops": 23
+    }
+  ]
+}
