@@ -1,0 +1,19 @@
+PASS {"check":"official station catalogue and separate agency IDs"}
+PASS {"check":"subway departure and location contract","status":"live","departures":15,"vehicles":0,"sourceTimestamp":1798915758}
+PASS {"check":"lirr departure and location contract","status":"live","departures":14,"vehicles":27,"sourceTimestamp":1798915763}
+PASS {"check":"mnr departure and location contract","status":"live","departures":21,"vehicles":25,"sourceTimestamp":1798915753}
+PASS {"check":"independent subway map validates and expires estimates","status":"live","vehicles":222,"movingEstimates":34,"routes":["1","2","3","4","5","6","7","A","C","D","E","F","G","GS","J","L","M","N","Q","R","SI"],"missingFeeds":[]}
+PASS {"check":"invalid input rejected","path":"/api/rail?system=amtrak"}
+PASS {"check":"invalid input rejected","path":"/api/rail?system=mnr&station=not-a-station"}
+PASS {"check":"invalid input rejected","path":"/api/rail?system=lirr&station="}
+PASS {"check":"invalid input rejected","path":"/api/region-subway?station=nope"}
+PASS {"check":"invalid input rejected","path":"/api/region-subway?station=631&direction=E"}
+PASS {"check":"lirr recorded official payload expires safely and refresh failure hides live values"}
+PASS {"check":"mnr recorded official payload expires safely and refresh failure hides live values"}
+{
+  "ok": true,
+  "checks": 12,
+  "mode": "HTTP",
+  "base": "https://rhythmic-magenta-lobster-06.hostingersite.com",
+  "requireLive": true
+}

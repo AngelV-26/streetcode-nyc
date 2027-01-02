@@ -1,4 +1,4 @@
-# StreetCode NYC · 2.4
+# StreetCode NYC · 2.4.1
 
 **New York, in motion.** StreetCode NYC brings subway, Long Island Rail Road and Metro-North departures into one regional rail table: an original 3D city, detailed train studies and practical station information for everyday riders.
 
@@ -6,11 +6,15 @@ Team Project 13 for the NYU LeetCode BootCamp.
 
 **Public app:** [streetcodenyc.angelovasquez.net](https://streetcodenyc.angelovasquez.net) · **Maintained fork:** [AngelV-26/streetcode-nyc](https://github.com/AngelV-26/streetcode-nyc) · **Original group repository:** [AMV9978/streetcode-nyc](https://github.com/AMV9978/streetcode-nyc)
 
-**Version 2.4 is synchronized with the maintained fork and deployed through GitHub.** The existing Hostinger app now builds `AngelV-26/streetcode-nyc` → `main`. The first Git deployment passed 21 production HTTP checks after the same source tree passed 21 staging checks. See the [GitHub–Hostinger synchronization record](docs/GITHUB_HOSTINGER_SYNC.md) for the verified commits, builds and receipts. The [release audit](docs/AUDIT_2_4.md) and other dated records retain their original scope; subsequent deployments must be checked separately.
+**The compact live map is deployed to a separate [Hostinger preview](https://rhythmic-magenta-lobster-06.hostingersite.com/). Three desktop review rounds and a final regression pass are complete. The public app remains on 2.4; physical iPhone/iPad validation is still needed.** See [the map release notes](docs/COMPACT_LIVE_MAP.md) for scope and validation.
+
+**The previous version 2.4 was synchronized with the maintained fork and deployed through GitHub.** The existing Hostinger app now builds `AngelV-26/streetcode-nyc` → `main`. The first Git deployment passed 21 production HTTP checks after the same source tree passed 21 staging checks. See the [GitHub–Hostinger synchronization record](docs/GITHUB_HOSTINGER_SYNC.md) for the verified commits, builds and receipts. The [release audit](docs/AUDIT_2_4.md) and other dated records retain their original scope; subsequent deployments must be checked separately.
 
 ![StreetCode NYC 2.4 — original Metro-North model and official departure predictions](docs/images/2.4/live-train.jpg)
 
 ## What is new
+
+The 2.4.1 candidate adds a compact live subway layer to the existing map. Filter a line, zoom to a station, or select a train for upcoming stops. Movement follows mapped tracks only when fresh stop predictions support a bounded estimate; expired data never keeps a train moving. The map loads independently of station arrivals and reuses a bounded pool of lightweight train models. Review and deployment status are recorded in [the compact map notes](docs/COMPACT_LIVE_MAP.md).
 
 The 2.4 release connects reported railroad locations to a useful rider view: choose a live train, inspect its original 3D model, see its next predicted stops, and open a stop’s departure board. A matching station departure can lead to that train when MTA supplies a fresh location. Train details retain the service date and start time, so repeated trip IDs cannot silently join the wrong journey. Slow requests now have bounded cancellation and recovery. The NYC mark, readable station boards and existing subway planner remain part of the experience.
 
@@ -19,9 +23,9 @@ The homepage is now a regional experience. Switch between the subway, LIRR and M
 | Feature | What it does |
 | --- | --- |
 | Regional departure boards | Separate subway, LIRR and Metro-North boards with source timestamps and clear unavailable-data states |
-| Illustrated rail table | An original 3D interpretation of central NYC with geographic station coordinates, material surfaces and orbit/zoom controls |
+| Illustrated rail table | An original 3D interpretation of NYC with geographic station and route coordinates, material surfaces and orbit/zoom controls |
 | Train studies | Original subway and commuter-rail models for inspection; visual interpretations rather than exact engineering replicas |
-| Live train explorer | Select a reported LIRR or Metro-North train; see up to four upcoming stops in the interface, predicted times and supplied track information |
+| Live train explorer | Select an estimated subway marker or reported LIRR/Metro-North train; see up to four upcoming stops, predicted times and supplied track information |
 | Reported railroad positions | Recent official vehicle coordinates where available; old positions are omitted, and movement between reports is not fabricated |
 | Your stops | Locally saved regional station shortcuts, with no account required |
 | Full subway companion | The existing interactive map, route planner, favorites, arrivals, service alerts and elevator information at `/subway` |
@@ -30,9 +34,9 @@ The homepage is now a regional experience. Switch between the subway, LIRR and M
 
 ## What is live — and what is illustrated
 
-**Live:** departures come from official MTA GTFS-Realtime feeds. The regional page refreshes about every 30 seconds while visible. Railroad coordinates are reported positions, not proof of continuous GPS coverage: a train may have predictions but no recent location. Stale data is not presented as a fresh countdown. Upcoming-stop forecasts are the provider’s arrival/departure predictions, not a promise of an exact arrival time. No predicted GPS movement is generated between reports.
+**Live:** departures come from official MTA GTFS-Realtime feeds. The regional page refreshes about every 30 seconds while visible. Railroad coordinates are reported positions, not proof of continuous GPS coverage: a train may have predictions but no recent location. Stale data is not presented as a fresh countdown. Upcoming-stop forecasts are the provider’s arrival/departure predictions, not a promise of an exact arrival time. Railroad markers remain at reported coordinates between reports. Subway movement is explicitly estimated from bounded, fresh stop predictions and mapped route paths, and stops at its arrival or freshness deadline.
 
-**Illustrated:** the city is a stylized central-NYC model, not a complete street map or a surveyed building database. A model may be linked to a selected live trip, but it does not identify that train’s exact equipment or car configuration. Reported coordinates come from the feed; the model is a visual representation. Subway stop predictions do not establish exact underground positions, so the subway board does not invent GPS markers.
+**Illustrated:** the city is a stylized NYC model, not a complete street map or a surveyed building database. A model may be linked to a selected live trip, but it does not identify that train’s exact equipment or car configuration. Subway station anchors use recent stop reports; supported moving estimates follow mapped paths. Neither is presented as an exact underground GPS position.
 
 The station catalog covers each supported network beyond the city-model bounds. A station outside the model can still be searched and its departures checked.
 
@@ -98,6 +102,7 @@ Review and commit the generated catalog and trip metadata when MTA changes its t
 | Endpoint | Purpose |
 | --- | --- |
 | `GET /api/region-subway?station=L03&direction=N` | Normalized subway board with independent freshness checks for all relevant feed groups |
+| `GET /api/region-subway?map=only` | Independent all-feed subway map with bounded estimates and explicit partial/unavailable status |
 | `GET /api/rail?system=lirr&station=ID` | LIRR departures and recent reported vehicle positions |
 | `GET /api/rail?system=mnr&station=ID` | Metro-North departures and recent reported vehicle positions |
 | `GET /api/arrivals?feed=l&stop=L03` | Existing subway feed API; `format=protobuf` returns the raw feed |
@@ -121,7 +126,7 @@ Rail station IDs are listed in `public/rail-data.json` and are scoped to their r
 | `app/components/regional/` | Regional interface, styles and 3D scene integration |
 | `lib/scene/` | Original city geometry and train models |
 | `lib/rail/` | Railroad catalog, GTFS-Realtime decoder and shared feed service |
-| `lib/regional-subway.js` | Normalized subway-board filtering and freshness rules |
+| `lib/regional-subway.js` | Subway-board filtering, freshness rules, cached all-feed map and bounded movement estimates |
 | `app/subway/page.tsx` | Preserved full subway companion |
 | `app/components/JourneyPlanner.tsx` | Subway station selection, map and journey presentation |
 | `lib/transit/` | Subway decoding, routing, alerts, elevator and reliability logic |

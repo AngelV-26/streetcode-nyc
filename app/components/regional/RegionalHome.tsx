@@ -11,7 +11,7 @@ import {
   type ReactNode,
 } from "react";
 import Link from "next/link";
-import { lineColor } from "../../../lib/transit/lines";
+import { lineColor, lineText, LINE_COLORS } from "../../../lib/transit/lines";
 import styles from "./regional.module.css";
 import LiveTrainPanel, { type LiveVehicle } from "./LiveTrainPanel";
 import {
@@ -24,6 +24,7 @@ import {
   readStationCatalog,
   readRailCatalog,
   readRegionalBoard,
+  readSubwayMap,
 } from "../../../lib/client/regional-data.js";
 
 const RailScene = dynamic(() => import("./RailScene"), {
@@ -80,6 +81,14 @@ type Board = {
   vehicles: Vehicle[];
   error?: string | null;
 };
+type SubwayMapBoard = {
+  system: "subway";
+  vehicles: Vehicle[];
+  mapStatus: "live" | "partial" | "unavailable";
+  mapSourceTimestamp: number | null;
+  mapMissingFeeds: string[];
+};
+const NO_VEHICLES: Vehicle[] = [];
 type Saved = { system: System; id: string; name: string };
 const SYSTEMS: {
   id: System;
@@ -126,7 +135,7 @@ const clock = (s: number) =>
   });
 const STORE = "streetcode-regional-stations-v1";
 const insideCity = (s?: { lat: number; lon: number }) =>
-  !s || (s.lon >= -74.04 && s.lon <= -73.9 && s.lat >= 40.66 && s.lat <= 40.83);
+  !s || (s.lon >= -74.26 && s.lon <= -73.70 && s.lat >= 40.49 && s.lat <= 40.93);
 function Icon({
   name,
   size = 20,
@@ -202,12 +211,15 @@ function Icon({
   );
 }
 class SceneBoundary extends Component<
-  { children: ReactNode },
+  { children: ReactNode; onReady: (ready: boolean) => void },
   { failed: boolean }
 > {
   state = { failed: false };
   static getDerivedStateFromError() {
     return { failed: true };
+  }
+  componentDidCatch() {
+    this.props.onReady(false);
   }
   render() {
     return this.state.failed ? (
@@ -265,12 +277,15 @@ export default function RegionalHome() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [direction, setDirection] = useState("N");
   const [board, setBoard] = useState<Board | null>(null);
+  const [subwayMap, setSubwayMap] = useState<SubwayMapBoard | null>(null);
+  const [mapError, setMapError] = useState("");
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState("");
   const [now, setNow] = useState(0);
   const [refresh, setRefresh] = useState(0);
   const [updatesPaused, setUpdatesPaused] = useState(false);
   const [view, setView] = useState<"city" | "train">("city");
+  const [sceneReady, setSceneReady] = useState(false);
   const [resetToken, setResetToken] = useState(0);
   const [saved, setSaved] = useState<Saved[]>([]);
   const [savedOpen, setSavedOpen] = useState(false);
@@ -283,6 +298,8 @@ export default function RegionalHome() {
   const updatesPausedRef = useRef(false);
   const [following, setFollowing] = useState<string | null>(null);
   const [showAll, setShowAll] = useState(false);
+  const [mapLine, setMapLine] = useState("all");
+  const [motionPaused, setMotionPaused] = useState(false);
   const [online, setOnline] = useState(true);
   const searchRef = useRef<HTMLDivElement>(null);
   const current = SYSTEMS.find((s) => s.id === system)!;
@@ -308,13 +325,19 @@ export default function RegionalHome() {
     board?.sourceTimestamp && now
       ? Math.max(0, Math.floor(now / 1000) - board.sourceTimestamp)
       : null;
-  const fresh =
+  const boardMatchesSelection =
     !!board &&
     board.system === system &&
     board.stationId === selected &&
-    (system !== "subway" || board.direction === direction) &&
+    (system !== "subway" || board.direction === direction);
+  // Selection changes render before the request effect sets busy. A missing
+  // response is still loading, not evidence of a stale MTA feed. Paused and
+  // failed requests retain their manual refresh path instead of a spinner.
+  const awaitingFirstBoard = online && !error && !boardMatchesSelection && (busy || !updatesPaused);
+  const fresh =
+    boardMatchesSelection &&
     !error &&
-    (board.status === "live" || board.status === "partial") &&
+    (board!.status === "live" || board!.status === "partial") &&
     age !== null &&
     age <= (system === "subway" ? 90 : 120) &&
     board!.sourceTimestamp! <= now / 1000 + 30;
@@ -324,11 +347,15 @@ export default function RegionalHome() {
         .slice(0, showAll ? 30 : 3)
     : [];
   // Stable membership keeps the 15-second clock from rebuilding unchanged GPU markers.
-  const vehicleWindow = fresh
-    ? board!.vehicles
+  const sourceVehicles = system === "subway"
+    ? subwayMap?.vehicles || NO_VEHICLES
+    : board?.system === system && board.stationId === selected ? board.vehicles : NO_VEHICLES;
+  const vehicleWindow = !(system === "subway" ? mapError : error)
+    ? sourceVehicles
         .map((v) =>
           v.timestamp &&
-          now / 1000 - v.timestamp <= 120 &&
+          now / 1000 - v.timestamp <= (v.positionSource === "estimated" ? 90 : 120) &&
+          (!v.motion || now / 1000 <= v.motion.expiresAt) &&
           v.timestamp <= now / 1000 + 30
             ? "1"
             : "0",
@@ -336,10 +363,11 @@ export default function RegionalHome() {
         .join("")
     : "";
   const vehicles = useMemo(
-    () => board?.vehicles.filter((_, i) => vehicleWindow[i] === "1") || [],
-    [board, vehicleWindow],
+    () => sourceVehicles.filter((_, i) => vehicleWindow[i] === "1"),
+    [sourceVehicles, vehicleWindow],
   );
-  const sceneVehicles = useMemo(() => vehicles.filter(insideCity), [vehicles]);
+  const sceneVehicles = useMemo(() => vehicles.filter(v => insideCity(v) &&
+    (system !== "subway" || mapLine === "all" || v.routeId === mapLine)), [vehicles, system, mapLine]);
   const selectVehicle = useCallback((id: string) => {
     setFollowing(id);
     setView("city");
@@ -347,12 +375,13 @@ export default function RegionalHome() {
   const stopFollowing = useCallback(() => setFollowing(null), []);
   const followed = vehicles.find((v) => v.id === following);
   const featured = featuredVehicles(
-    vehicles,
+    system === "subway" && mapLine !== "all" ? sceneVehicles : vehicles,
     selected,
     now / 1000,
   ) as Vehicle[];
   updatesPausedRef.current = updatesPaused;
-  const sceneStations = useMemo(() => stations.filter(insideCity), [stations]);
+  const sceneStations = useMemo(() => stations.filter(s => insideCity(s) &&
+    (system !== "subway" || mapLine === "all" || s.routes?.includes(mapLine))), [stations, system, mapLine]);
 
   useEffect(() => {
     const ctl = new AbortController();
@@ -505,14 +534,40 @@ export default function RegionalHome() {
       window.removeEventListener("offline", wake);
     };
   }, [selected, system, direction, refresh, !!station]);
+  // Keep the all-network map independent from fast, selected-station arrivals.
+  useEffect(() => {
+    if (system !== "subway") return;
+    const ctl = new AbortController();
+    async function loadMap() {
+      try {
+        const payload = readSubwayMap(await requestJSON("/api/region-subway?map=only", {
+          signal: ctl.signal, cache: "no-store",
+        }));
+        if (!ctl.signal.aborted) { setSubwayMap(payload); setMapError(""); setNow(Date.now()); }
+      } catch (error) {
+        if (!ctl.signal.aborted) setMapError(error instanceof Error ? error.message : "Live map temporarily unavailable.");
+      }
+    }
+    const loop = createRefreshLoop({ run: loadMap,
+      canRun: (force: boolean) => !document.hidden && navigator.onLine && (force || !updatesPausedRef.current),
+    });
+    const wake = () => { void loop.request(); };
+    document.addEventListener("visibilitychange", wake);
+    window.addEventListener("online", wake);
+    void loop.request({ force: true });
+    return () => { ctl.abort(); loop.stop();
+      document.removeEventListener("visibilitychange", wake); window.removeEventListener("online", wake); };
+  }, [system, refresh]);
   function chooseSystem(next: System) {
     if (next === system) return;
     setSystem(next);
+    setMapLine("all");
     setQuery("");
     setSearchOpen(false);
     setShowAll(false);
     setFollowing(null);
     setBoard(null);
+    setError("");
     setResetToken((t) => t + 1);
     const list =
       next === "subway" ? subway : catalog?.systems[next]?.stations || [];
@@ -526,6 +581,7 @@ export default function RegionalHome() {
   }
   const chooseStation = useCallback((id: string) => {
     setSelected(id);
+    setMapLine("all");
     if (id !== selectedRef.current) setBoard(null);
     setError("");
     setQuery("");
@@ -647,7 +703,7 @@ export default function RegionalHome() {
       <main className={styles.main}>
         <section className={styles.intro}>
           <div>
-            <p className={styles.overline}>A STREETCODE VIEW OF THE CITY</p>
+            <p className={styles.overline}>YOUR CITY. YOUR NEXT CONNECTION.</p>
             <h1>
               NEW YORK,
               <br />
@@ -660,10 +716,10 @@ export default function RegionalHome() {
               <span>NEW YORK</span>
               <time>{now ? clock(now / 1000) : "—"} ET</time>
             </div>
-            <h2>One city. A world of connections.</h2>
+            <h2>See the train. Make your move.</h2>
             <p>
               Your next train, before you leave.
-              <br /> Live departures. A city you can explore.
+              <br /> Tap the map. Check your next stop.
             </p>
             <div className={styles.regionKey}>
               <span>
@@ -713,13 +769,38 @@ export default function RegionalHome() {
           </div>
           <div className={styles.experienceBody}>
             <div className={styles.stageColumn}>
+              <div className={styles.mapToolbar}>
+                <div>
+                  <strong>Explore your next connection</strong>
+                  <span>Tap a station for arrivals, or a train for its next stops.</span>
+                </div>
+                <div className={styles.mapToolbarControls}>
+                  {system === "subway" && <label>
+                    <span>Show on map</span>
+                    <select aria-label="Subway line on map" value={mapLine} onChange={e => {
+                      setMapLine(e.target.value); setFollowing(null);
+                    }}>
+                      <option value="all">All subway lines</option>
+                      {Object.keys(LINE_COLORS).filter(line => !["S", "SIR"].includes(line)).map(line =>
+                        <option key={line} value={line}>{line} line</option>)}
+                    </select>
+                  </label>}
+                  <button aria-pressed={motionPaused} onClick={() => setMotionPaused(value => !value)}>
+                    <Icon name={motionPaused ? "play" : "pause"} />
+                    {motionPaused ? "Resume motion" : "Pause motion"}
+                  </button>
+                </div>
+              </div>
               <div className={styles.sceneWrap}>
-                <SceneBoundary>
+                <SceneBoundary onReady={setSceneReady}>
                   <RailScene
                     system={system}
+                    routeFilter={system === "subway" ? mapLine : "all"}
                     view={view}
-                    paused={false}
-                    selectedStation={insideCity(station) ? station : null}
+                    paused={motionPaused || updatesPaused}
+                    selectedStation={insideCity(station) &&
+                      (system !== "subway" || mapLine === "all" || station?.routes?.includes(mapLine))
+                      ? station : null}
                     stations={sceneStations}
                     vehicles={sceneVehicles}
                     onStationSelect={chooseStation}
@@ -727,17 +808,18 @@ export default function RegionalHome() {
                     selectedVehicleId={following}
                     onFollowEnd={stopFollowing}
                     resetToken={resetToken}
+                    onReady={setSceneReady}
                   />
                 </SceneBoundary>
-                <div className={styles.sceneTitle}>
+                <div className={`${styles.sceneTitle} ${view === "city" ? styles.compactMapTitle : ""}`}>
                   <span>
                     {view === "city"
-                      ? "A CITY, CONNECTED"
+                      ? "STREETCODE / NYC"
                       : "THE EVERYDAY EXTRAORDINARY"}
                   </span>
                   <h3>
                     {view === "city"
-                      ? "New York at track level."
+                      ? "The city, at your fingertips."
                       : system === "subway"
                         ? "The city’s workhorse."
                         : system === "lirr"
@@ -749,6 +831,7 @@ export default function RegionalHome() {
                   <button
                     title="Reset camera"
                     aria-label="Reset camera"
+                    disabled={!sceneReady}
                     onClick={() => {
                       setFollowing(null);
                       setResetToken((x) => x + 1);
@@ -763,12 +846,12 @@ export default function RegionalHome() {
                   <span className={styles.annotationRule} />
                   <strong>
                     {view === "city"
-                      ? "MANHATTAN & THE CONNECTIONS AROUND IT"
+                      ? "TRACKS & STATIONS ACROSS NYC"
                       : current.name.toUpperCase()}
                   </strong>
                   <span>
                     {view === "city"
-                      ? "An illustrated landscape. Real station coordinates."
+                      ? "Mapped tracks · illustrated city · tap to explore"
                       : following
                         ? "Illustrated equipment · linked to the selected live trip below."
                         : "An original 3D interpretation. Choose a live train below to see its next stops."}
@@ -778,16 +861,18 @@ export default function RegionalHome() {
                   <div role="group" aria-label="Scene view">
                     <button
                       aria-pressed={view === "city"}
+                      disabled={!sceneReady}
                       onClick={() => {
                         setView("city");
                         setFollowing(null);
                       }}
                     >
                       <Icon name="map" />
-                      <span>City view</span>
+                      <span>Live map</span>
                     </button>
                     <button
                       aria-pressed={view === "train"}
+                      disabled={!sceneReady}
                       onClick={() => {
                         setView("train");
                       }}
@@ -810,14 +895,16 @@ export default function RegionalHome() {
                   <span className={styles.signalMark} />
                   {view === "city"
                     ? system === "subway"
-                      ? "Station map · subway positions aren’t shown as GPS"
+                      ? sceneVehicles.length
+                        ? `${sceneVehicles.length} fresh train estimates in feed · not GPS`
+                        : "Waiting for fresh train estimates · stations remain clickable"
                       : fresh
                         ? `${sceneVehicles.length} on this city view · ${vehicles.length} fresh positions across the network`
                         : "Live train locations currently unavailable"
                     : "Model study · drag to inspect the details"}
                 </span>
                 <div className={styles.sceneFootnoteActions}>
-                  {system !== "subway" && sceneVehicles.length > 0 && (
+                  {sceneVehicles.length > 0 && (
                     <button
                       onClick={() => {
                         setView("city");
@@ -833,6 +920,12 @@ export default function RegionalHome() {
                   <a href="#about-the-view">About this view</a>
                 </div>
               </div>
+              {system === "subway" && (mapError || subwayMap?.mapStatus === "partial") && (
+                <p className={styles.mapNotice} role="status">
+                  {mapError ? "Live train estimates are temporarily unavailable. Station search and arrivals still work."
+                    : "Some MTA feeds are delayed. The map shows only trains with recent information."}
+                </p>
+              )}
               {following && (
                 <LiveTrainPanel
                   vehicle={followed}
@@ -843,17 +936,17 @@ export default function RegionalHome() {
                   onInspect={() => setView("train")}
                 />
               )}
-              {system !== "subway" && (
+              {(
                 <section
                   className={styles.liveFleet}
-                  aria-label="Live railroad trains"
+                  aria-label="Live trains"
                 >
                   <div className={styles.fleetHeading}>
                     <div>
                       <p className={styles.overline}>FOLLOW YOUR CONNECTION</p>
-                      <h3>Trains in service</h3>
+                      <h3>Trains near your journey</h3>
                     </div>
-                    <span>Official reported positions</span>
+                    <span>{system === "subway" ? "Estimated positions · official predictions" : "Official reported positions"}</span>
                   </div>
                   {featured.length ? (
                     <div className={styles.fleetList}>
@@ -870,8 +963,8 @@ export default function RegionalHome() {
                             onClick={() => selectVehicle(v.id)}
                             aria-pressed={following === v.id}
                           >
-                            <span className={styles.fleetNumber}>
-                              {v.trainNumber || "Train"}
+                            <span className={system === "subway" ? styles.routeBullet : styles.fleetNumber} style={system === "subway" ? { background: lineColor(v.routeId || ""), color: lineText(v.routeId || "") } : undefined}>
+                              {system === "subway" ? v.routeId : v.trainNumber || "Train"}
                             </span>
                             <span>
                               <strong>
@@ -898,8 +991,9 @@ export default function RegionalHome() {
                     </p>
                   )}
                   <p className={styles.fleetNote}>
-                    Choose a train to see its next stops. Locations update with
-                    MTA reports; movement between reports is not estimated.
+                    {system === "subway"
+                      ? "Subway movement is an estimate along mapped tracks, using recent stop predictions. Estimates stop when the data expires."
+                      : "Railroad locations are recent MTA reports. We do not invent movement between those reports."}
                   </p>
                 </section>
               )}
@@ -1039,7 +1133,7 @@ export default function RegionalHome() {
                     aria-pressed={direction === "N"}
                     onClick={() => {
                       setDirection("N");
-                      if (direction !== "N") setBoard(null);
+                      if (direction !== "N") { setBoard(null); setError(""); }
                     }}
                   >
                     Northbound
@@ -1048,7 +1142,7 @@ export default function RegionalHome() {
                     aria-pressed={direction === "S"}
                     onClick={() => {
                       setDirection("S");
-                      if (direction !== "S") setBoard(null);
+                      if (direction !== "S") { setBoard(null); setError(""); }
                     }}
                   >
                     Southbound
@@ -1065,7 +1159,7 @@ export default function RegionalHome() {
                 <span>TRAIN / DESTINATION</span>
                 <span>IN</span>
               </div>
-              <div className={styles.departures} aria-busy={busy}>
+              <div className={styles.departures} aria-busy={online && (busy || awaitingFirstBoard)}>
                 {departures.map((d, i) => (
                   <div
                     className={styles.departure}
@@ -1079,11 +1173,7 @@ export default function RegionalHome() {
                       }
                       style={{
                         background: routeColor(d.routeId),
-                        color:
-                          system !== "subway" ||
-                          ["N", "Q", "R", "W"].includes(d.routeId)
-                            ? "#182526"
-                            : "#fff",
+                        color: system === "subway" ? lineText(d.routeId) : "#182526",
                       }}
                     >
                       {system === "subway" ? (
@@ -1109,8 +1199,7 @@ export default function RegionalHome() {
                         {d.track ? ` · Track ${d.track}` : ""} ·{" "}
                         {clock(d.departure || d.time)}
                       </span>
-                      {system !== "subway" &&
-                        vehicleForDeparture(d, vehicles) && (
+                      {vehicleForDeparture(d, vehicles) && (
                           <button
                             className={styles.trackDeparture}
                             onClick={() => {
@@ -1151,7 +1240,7 @@ export default function RegionalHome() {
                 ))}
                 {!departures.length && (
                   <div className={styles.emptyBoard}>
-                    {busy && !board && online ? (
+                    {awaitingFirstBoard ? (
                       <>
                         <span className={styles.boardLoader} />
                         <strong>Checking your next trains…</strong>
@@ -1163,6 +1252,10 @@ export default function RegionalHome() {
                         <strong>
                           {!online
                             ? "You’re offline."
+                            : error
+                              ? "We couldn’t reach MTA predictions."
+                            : updatesPaused && !boardMatchesSelection
+                              ? "Updates are paused."
                             : fresh
                               ? "No upcoming predictions."
                               : "Let’s check again in a moment."}
@@ -1170,6 +1263,10 @@ export default function RegionalHome() {
                         <p>
                           {!online
                             ? "Reconnect to see current departures."
+                            : error
+                              ? "Your station is still selected. Try checking departures again in a moment."
+                            : updatesPaused && !boardMatchesSelection
+                              ? "Resume updates or check departures when you’re ready."
                             : fresh
                               ? "There may be no service in this prediction window. Check the official timetable before traveling."
                               : "The MTA feed isn’t fresh enough to show a reliable countdown. Your station is still selected."}
@@ -1213,6 +1310,8 @@ export default function RegionalHome() {
                 <span>
                   {!online
                     ? "Offline"
+                    : awaitingFirstBoard
+                      ? "Checking MTA predictions…"
                     : updatesPaused
                       ? "Updates paused"
                       : fresh
@@ -1337,8 +1436,11 @@ export default function RegionalHome() {
                 Departure predictions come from official MTA feeds and refresh
                 every 30 seconds while this page is visible. Railroad train
                 markers use recent reported coordinates; older positions are
-                hidden. The city is an original illustrated 3D model of central
-                NYC, with approximate buildings and shorelines. Train model
+                hidden. Subway positions are estimates along mapped track shapes
+                between fresh stop predictions, or anchors at a reported stop;
+                they are not underground GPS. Estimates expire rather than keep
+                moving without evidence. The city is an original illustrated 3D
+                model, with approximate buildings and shorelines. Train model
                 studies are visual demonstrations, not live locations. Reported
                 train markers are enlarged for clarity; following a marker uses
                 its last reported coordinate, not a continuous GPS stream.
@@ -1417,7 +1519,7 @@ export default function RegionalHome() {
             The project
           </a>
         </div>
-        <span className={styles.footerCode}>NYC / SC—2.4</span>
+        <span className={styles.footerCode}>NYC / SC—2.4.1</span>
       </footer>
     </div>
   );

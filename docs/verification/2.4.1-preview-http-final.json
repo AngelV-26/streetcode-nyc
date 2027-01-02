@@ -1,0 +1,186 @@
+{
+  "startedAt": "2027-01-02T18:49:19.309Z",
+  "checkedAt": "2027-01-02T18:49:24.338Z",
+  "base": "https://rhythmic-magenta-lobster-06.hostingersite.com",
+  "deployment": {
+    "buildId": "01a2d7ba-3aee-7199-9285-466fc4d48d4c",
+    "sourceCommit": "457284a00e7a2fcb6e02fa06e37dce7d22fd22ba",
+    "completedAt": "2027-01-02T18:47:57Z",
+    "source": "Hostinger connector confirmation from parent agent"
+  },
+  "scope": "Final read-only HTTP checks against isolated Hostinger preview; no user records written.",
+  "passed": 20,
+  "total": 20,
+  "results": [
+    {
+      "path": "/commutes",
+      "passed": true,
+      "status": 200,
+      "seconds": 3.7,
+      "appContent": true
+    },
+    {
+      "path": "/release.json",
+      "passed": true,
+      "status": 200,
+      "seconds": 3.71,
+      "version": "2.4.1"
+    },
+    {
+      "path": "/",
+      "passed": true,
+      "status": 200,
+      "seconds": 3.87,
+      "appContent": true
+    },
+    {
+      "path": "/subway",
+      "passed": true,
+      "status": 200,
+      "seconds": 3.93,
+      "appContent": true
+    },
+    {
+      "path": "/api/commutes/config",
+      "passed": true,
+      "status": 200,
+      "seconds": 0.15,
+      "backgroundServiceAvailable": false,
+      "monitorRunning": false
+    },
+    {
+      "path": "/api/arrivals?feed=ace",
+      "passed": true,
+      "status": 200,
+      "seconds": 0.24,
+      "predictions": 941,
+      "sourceTimestamp": 1798915757,
+      "stale": false
+    },
+    {
+      "path": "/api/arrivals?feed=bdfm",
+      "passed": true,
+      "status": 200,
+      "seconds": 0.26,
+      "predictions": 1040,
+      "sourceTimestamp": 1798915762,
+      "stale": false
+    },
+    {
+      "path": "/api/arrivals?feed=numbered",
+      "passed": true,
+      "status": 200,
+      "seconds": 0.28,
+      "predictions": 3002,
+      "sourceTimestamp": 1798915758,
+      "stale": false
+    },
+    {
+      "path": "/api/arrivals?feed=g",
+      "passed": true,
+      "status": 200,
+      "seconds": 0.17,
+      "predictions": 311,
+      "sourceTimestamp": 1798915754,
+      "stale": false
+    },
+    {
+      "path": "/api/arrivals?feed=l",
+      "passed": true,
+      "status": 200,
+      "seconds": 0.17,
+      "predictions": 575,
+      "sourceTimestamp": 1798915757,
+      "stale": false
+    },
+    {
+      "path": "/api/arrivals?feed=jz",
+      "passed": true,
+      "status": 200,
+      "seconds": 0.19,
+      "predictions": 433,
+      "sourceTimestamp": 1798915754,
+      "stale": false
+    },
+    {
+      "path": "/api/arrivals?feed=nqrw",
+      "passed": true,
+      "status": 200,
+      "seconds": 0.24,
+      "predictions": 1306,
+      "sourceTimestamp": 1798915758,
+      "stale": false
+    },
+    {
+      "path": "/api/arrivals?feed=si",
+      "passed": true,
+      "status": 200,
+      "seconds": 0.18,
+      "predictions": 85,
+      "sourceTimestamp": 1798915757,
+      "stale": false
+    },
+    {
+      "path": "/api/alerts?format=protobuf",
+      "passed": true,
+      "status": 200,
+      "seconds": 0.28,
+      "advisories": 192,
+      "sourceTimestamp": 1798915562,
+      "fallback": false
+    },
+    {
+      "path": "/api/journey?from=L03&to=L01&readyIn=3",
+      "passed": true,
+      "status": 200,
+      "seconds": 0.41,
+      "found": true,
+      "feedsChecked": 8,
+      "legs": 1,
+      "missingFeeds": []
+    },
+    {
+      "path": "/api/alerts?format=json",
+      "passed": true,
+      "status": 200,
+      "seconds": 0.43,
+      "advisories": 192,
+      "sourceTimestamp": 1798915562,
+      "fallback": false
+    },
+    {
+      "path": "/api/arrivals?feed=invalid",
+      "passed": true,
+      "status": 400,
+      "seconds": 0.13,
+      "invalidInputRejected": true
+    },
+    {
+      "path": "/api/arrivals?feed=l&stop=L03",
+      "passed": true,
+      "status": 200,
+      "seconds": 0.13,
+      "predictions": 23
+    },
+    {
+      "path": "/api/journey?from=invalid&to=L01",
+      "passed": true,
+      "status": 400,
+      "seconds": 0.13,
+      "invalidInputRejected": true
+    },
+    {
+      "path": "/api/journey?from=127&to=235&readyIn=3&scope=complex",
+      "passed": true,
+      "status": 200,
+      "seconds": 0.14,
+      "found": true,
+      "options": 1,
+      "tripsScanned": 286
+    }
+  ],
+  "limitations": [
+    "HTTP checks do not test WebGL visuals, touch gestures or hardware frame rates.",
+    "Feed counts and estimated trip availability are transient observations."
+  ]
+}

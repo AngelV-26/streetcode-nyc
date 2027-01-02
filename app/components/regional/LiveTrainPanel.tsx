@@ -26,7 +26,14 @@ export type LiveVehicle = {
   bearing?: number;
   timestamp?: number;
   timestampSource?: string;
-  positionSource: "reported";
+  positionSource: "reported" | "estimated";
+  positionLabel?: "Estimated between stops" | "At reported stop";
+  motion?: {
+    path: [number, number][];
+    departureTime: number;
+    arrivalTime: number;
+    expiresAt: number;
+  };
   upcomingStops?: TrainStop[];
 };
 const clock = (value: number) =>
@@ -67,7 +74,9 @@ export default function LiveTrainPanel({
           <p className={styles.overline}>YOUR TRAIN, IN VIEW</p>
           <h3>
             {vehicle
-              ? `Train ${vehicle.trainNumber || vehicle.id}`
+              ? vehicle.positionSource === "estimated"
+                ? `${vehicle.routeId || "Subway"} train`
+                : `Train ${vehicle.trainNumber || vehicle.id}`
               : "Waiting for a new location"}
           </h3>
         </div>
@@ -89,7 +98,9 @@ export default function LiveTrainPanel({
             </button>
           </div>
           <p className={styles.trainPosition}>
-            {inCity
+            {vehicle.positionSource === "estimated"
+              ? `${vehicle.positionLabel || "Estimated position"} · not GPS`
+              : inCity
               ? "Reported position on the city model"
               : "Reported position outside the city model"}
             {vehicle.timestamp ? ` · ${clock(vehicle.timestamp)} ET` : ""}
@@ -137,6 +148,8 @@ export default function LiveTrainPanel({
             </p>
           )}
           <p className={styles.trainDisclaimer}>
+            {vehicle.positionSource === "estimated" &&
+              "Movement follows recent MTA stop predictions and mapped tracks. It stops when that estimate expires. "}
             Official predictions, refreshed every 30 seconds. The 3D model
             represents the network’s train style; MTA does not identify the
             exact equipment here.

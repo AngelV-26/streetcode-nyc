@@ -9,7 +9,7 @@ export const trainColors: Record<TrainSystem, number> = {
 };
 
 /** Original, stylized rolling-stock models. They are not exact fleet replicas. */
-export function makeTrain(system: TrainSystem, cars = 3) {
+export function makeTrain(system: TrainSystem, cars = 3, accent?: THREE.ColorRepresentation) {
   const train = new THREE.Group();
   const steel = new THREE.MeshStandardMaterial({
     color: 0xc1c9c8,
@@ -22,7 +22,7 @@ export function makeTrain(system: TrainSystem, cars = 3) {
     roughness: 0.48,
   });
   const stripe = new THREE.MeshStandardMaterial({
-    color: trainColors[system],
+    color: accent ?? trainColors[system],
     metalness: 0.18,
     roughness: 0.34,
   });

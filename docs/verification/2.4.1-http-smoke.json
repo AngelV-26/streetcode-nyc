@@ -1,0 +1,103 @@
+{
+  "checkedAt": "2027-01-01T20:37:43.223Z",
+  "node": "v24.24.0",
+  "live": false,
+  "results": [
+    {
+      "path": "/",
+      "status": 200
+    },
+    {
+      "path": "/stations.json",
+      "status": 200
+    },
+    {
+      "path": "/lab/index.html",
+      "status": 200
+    },
+    {
+      "path": "/api/arrivals?feed=invalid",
+      "status": 400
+    },
+    {
+      "path": "/api/alerts?format=invalid",
+      "status": 400
+    },
+    {
+      "path": "/api/journey?from=invalid&to=L01",
+      "status": 400
+    },
+    {
+      "path": "/api/journey?from=L01&to=L03&readyIn=100",
+      "status": 400
+    },
+    {
+      "path": "/algorithms",
+      "status": 200
+    },
+    {
+      "path": "/manifest.webmanifest",
+      "status": 200
+    },
+    {
+      "path": "/robots.txt",
+      "status": 200
+    },
+    {
+      "path": "/api/arrivals?feed=l&stop=<script>",
+      "status": 400
+    },
+    {
+      "path": "/api/elevators?station=nope",
+      "status": 400
+    },
+    {
+      "path": "/api/reliability?route=bad!",
+      "status": 400
+    },
+    {
+      "path": "/",
+      "status": 200
+    },
+    {
+      "path": "/subway-map.json",
+      "status": 200
+    },
+    {
+      "path": "/commutes",
+      "status": 200
+    },
+    {
+      "path": "/sw.js",
+      "status": 200
+    },
+    {
+      "path": "/api/commutes/config",
+      "status": 200
+    },
+    {
+      "path": "/api/commutes/device",
+      "status": 200
+    },
+    {
+      "path": "/api/internal/monitor",
+      "status": 401
+    },
+    {
+      "path": "/api/commutes/check",
+      "status": 403
+    },
+    {
+      "path": "/api/commutes/check",
+      "status": 400
+    },
+    {
+      "path": "/api/commutes/device",
+      "status": 503
+    },
+    {
+      "path": "/api/commutes/test",
+      "status": 400
+    }
+  ]
+}

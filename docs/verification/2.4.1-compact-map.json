@@ -1,0 +1,149 @@
+{
+  "version": "2.4.1",
+  "date": "2027-01-02",
+  "timezone": "America/New_York",
+  "baseCommit": "612981609e657a569a2d3a5eb1c0e24b31981f56",
+  "branch": "feature/compact-live-map",
+  "deployed": false,
+  "validation": {
+    "unitAndIntegrationTests": {
+      "passed": 174,
+      "failed": 0,
+      "command": "npm test"
+    },
+    "productionBuild": "passed after latest two UI fixes",
+    "typescript": "passed during production build after latest two UI fixes",
+    "localHttpSmoke": {
+      "passed": 24,
+      "command": "npm run test:smoke",
+      "scope": "earlier candidate audit"
+    },
+    "liveRegionalHttp": {
+      "passed": 12,
+      "total": 12,
+      "command": "NODE_USE_ENV_PROXY=1 node scripts/regional-smoke.mjs https://rhythmic-magenta-lobster-06.hostingersite.com --require-live",
+      "receipt": "2.4.1-preview-regional-final.txt",
+      "scope": "Hosted network/map/input checks plus isolated expiry and refresh-failure tests using recorded official rail payloads."
+    },
+    "sceneGeometry": "passed",
+    "visualReviewRounds": 3,
+    "physicalIPhoneIPad": "not tested",
+    "deviceFPS": "not measured",
+    "hostedSiteAndApi": {
+      "passed": 20,
+      "total": 20,
+      "receipt": "2.4.1-preview-http-final.json",
+      "sourceCommit": "457284a00e7a2fcb6e02fa06e37dce7d22fd22ba",
+      "buildId": "01a2d7ba-3aee-7199-9285-466fc4d48d4c",
+      "checkedAt": "2027-01-02T18:49:24.338Z"
+    },
+    "visualReviewScope": "Three actual desktop screenshot/refinement rounds",
+    "finalExtraRegression": "passed on isolated preview 1954431eb796008d5b33db6f5b091bcf3af7652b",
+    "responsiveReview": "CSS reviewed; complete mobile browser/touch and physical iOS testing not claimed"
+  },
+  "liveObservation": {
+    "subwayMapStatus": "live",
+    "missingFeeds": [],
+    "supportedVehicles": 222,
+    "movingEstimates": 34,
+    "sampleRoutes": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "A",
+      "C",
+      "D",
+      "E",
+      "F",
+      "G",
+      "GS",
+      "J",
+      "L",
+      "M",
+      "N",
+      "Q",
+      "R",
+      "SI"
+    ],
+    "scope": "One transient official-feed snapshot. Counts vary with service and usable source data.",
+    "lirr": {
+      "status": "live",
+      "departures": 14,
+      "vehicles": 27
+    },
+    "metroNorth": {
+      "status": "live",
+      "departures": 21,
+      "vehicles": 25
+    },
+    "alertFormats": {
+      "json": 192,
+      "protobuf": 192
+    },
+    "backgroundServiceAvailable": false,
+    "backgroundMonitorRunning": false,
+    "receipts": [
+      "2.4.1-preview-http-final.json",
+      "2.4.1-preview-regional-final.txt"
+    ]
+  },
+  "performanceDesign": [
+    "240 visible train instances, prioritized by selection and camera area",
+    "Shared geometry/materials; no external 3D model downloads",
+    "Fleet membership refreshes after camera gestures without rebuilding geometry",
+    "Animation capped at 30 frames per second and stopped offscreen",
+    "Map requests do not block station arrivals"
+  ],
+  "limits": [
+    "Three desktop screenshot/refinement rounds and the additional hosted regression passed. Physical iPhone/iPad checks remain.",
+    "No comparative speed claim against Subwaze has been measured.",
+    "Subway motion is estimated, not GPS, and requires fresh time-bounded stop predictions.",
+    "Train styles and buildings are illustrations, not exact equipment assignments or surveyed architecture.",
+    "Background push branch, production site, deployment source, DNS and notification schedule were not changed.",
+    "Physical iPhone/iPad and hardware FPS remain untested/unmeasured.",
+    "Responsive CSS review does not certify complete mobile touch or WebGL recovery behavior.",
+    "Hosted API receipts validate 457284a; final browser regression validates 1954431, whose additional code changes only refine display/loading."
+  ],
+  "deployment": {
+    "productionDeployed": false,
+    "productionStatus": "unchanged; remains on 2.4",
+    "previewDeployed": true,
+    "previewUrl": "https://rhythmic-magenta-lobster-06.hostingersite.com/",
+    "branch": "feature/compact-live-map",
+    "lastHostedCheck": {
+      "buildId": "01a2d7ba-3aee-7199-9285-466fc4d48d4c",
+      "sourceCommit": "457284a00e7a2fcb6e02fa06e37dce7d22fd22ba",
+      "completedAt": "2027-01-02T18:47:57Z",
+      "source": "Hostinger connector confirmation from parent agent"
+    },
+    "checkedAt": "2027-01-02T18:49:24.338Z",
+    "latestLocalFixes": "174 tests, production build and final hosted desktop regression passed",
+    "testedCodeDeployment": {
+      "sourceCommit": "1954431eb796008d5b33db6f5b091bcf3af7652b",
+      "buildId": "01a2d7c3-b774-796c-8d6e-786ef3f4ed3b",
+      "completedAt": "2027-01-02T18:58:20Z",
+      "repository": "AngelV-26/streetcode-nyc",
+      "branch": "feature/compact-live-map"
+    }
+  },
+  "visualReview": {
+    "completedDesktopRounds": 3,
+    "status": "desktop-preview-reviewed",
+    "round1": "Label occlusion, oversized city buildings and narrow fleet badges found and revised.",
+    "round2": "Station selection, zoom, pause, D line and rail boards checked; train-detail annotation depth issue found and fixed.",
+    "round3": "Corrected Metro-North train-model depth and NYC overview verified. Overview label and station-loading refinements were then deployed and verified in an additional desktop regression.",
+    "history": "2.4.1-preview-review.json",
+    "extraRegression": "Passed; see 2.4.1-preview-review.json for exact scope and source."
+  },
+  "initialPreviewFailure": {
+    "path": "/rail-data.json",
+    "status": 503,
+    "cause": "unknown",
+    "recovery": "one retry passed; final hosted checks passed without retry",
+    "receipt": "2.4.1-preview-initial-probe.txt"
+  }
+}

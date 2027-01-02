@@ -1,0 +1,42 @@
+{
+  "passed": true,
+  "models": [
+    {
+      "name": "city",
+      "meshes": 14,
+      "lines": 32,
+      "instances": 2731,
+      "vertices": 119635
+    },
+    {
+      "name": "table",
+      "meshes": 3,
+      "lines": 1,
+      "instances": 0,
+      "vertices": 182
+    },
+    {
+      "name": "subway",
+      "meshes": 56,
+      "lines": 0,
+      "instances": 0,
+      "vertices": 11272
+    },
+    {
+      "name": "lirr",
+      "meshes": 56,
+      "lines": 0,
+      "instances": 0,
+      "vertices": 12352
+    },
+    {
+      "name": "mnr",
+      "meshes": 56,
+      "lines": 0,
+      "instances": 0,
+      "vertices": 12352
+    }
+  ],
+  "routeGapCheck": "passed",
+  "cutawayRestoreCheck": "passed"
+}

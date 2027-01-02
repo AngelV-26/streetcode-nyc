@@ -1,35 +1,91 @@
 {
-  "version": "2.4.0",
-  "releaseDate": "2026-12-31",
-  "baseArchive": "StreetCode_NYC_2.3_Audited.zip",
-  "baseArchiveSha256": "90235bc9d61f302e7eea73c3874324adbc7b03604f99d308cc24ac407edf7f7a",
-  "baseCommit": "d0d27f739dab8ec4cd465ac0d1ef810f4705a745",
-  "githubUpdated": true,
-  "deployed": true,
-  "deploymentId": "01a2d100-59a7-7a0c-b7b3-bf0229e651af",
-  "deploymentUrl": "https://streetcodenyc.angelovasquez.net/",
-  "deploymentSource": "git",
-  "gitAutoDeploymentEnabled": true,
+  "version": "2.4.1",
+  "releaseDate": "2027-01-02",
+  "baseCommit": "612981609e657a569a2d3a5eb1c0e24b31981f56",
+  "sourceRepository": "AngelV-26/streetcode-nyc",
+  "originalRepository": "AMV9978/streetcode-nyc",
+  "sourceBranch": "feature/compact-live-map",
+  "synchronizationStatus": "candidate-branch",
+  "deployed": false,
+  "deploymentId": null,
+  "intendedProductionUrl": "https://streetcodenyc.angelovasquez.net/",
+  "releaseStatus": "isolated-preview-desktop-reviewed",
   "validation": {
-    "testsPassed": 155,
-    "localHttpSmokeChecksPassed": 24,
-    "httpLiveChecksPassed": 42,
-    "directRegionalLiveChecksPassed": 11,
-    "publicChecksPassed": 20,
-    "geometryModelsChecked": 5,
-    "visualReviewRounds": 3,
+    "testsPassed": 174,
     "productionBuild": "passed",
+    "typescript": "passed",
+    "localHttpSmokeChecksPassed": 24,
+    "liveRegionalHttpChecksPassed": 12,
+    "geometryChecks": "passed",
+    "visualReviewRounds": 3,
     "physicalIOS": "not tested",
     "hardwareFPS": "not measured",
-    "backgroundPush": "not configured"
+    "backgroundPush": "separate branch; unchanged by this release",
+    "previewSiteAndApiChecksPassed": 20,
+    "previewRegionalChecksPassed": 12,
+    "finalHostedDesktopRegression": "passed"
   },
   "notes": [
-    "Version 2.4 was restored in the personal fork and deployed to the existing Hostinger app. Deployment fields record the first verified Git build, not a promise that it remains the latest; see docs/GITHUB_HOSTINGER_SYNC.md.",
-    "All 103 files in docs/verification/2.4-production-source.json match the previously deployed application. Migration changes affect documentation and release bookkeeping only.",
-    "Files present only in the original GitHub repository are preserved separately; this manifest lists the restored release package and migration documentation.",
-    "Validation below retains the original 2.4 audit scope; current migration checks are separately recorded in migrationValidation and the migration receipt.",
-    "This manifest excludes its own checksum."
+    "This is a compact map update on the existing 2.4 app. Production is unchanged until this release is merged and deployed.",
+    "Subway vehicle positions are estimated from fresh stop data; movement is bounded by arrival and freshness deadlines. Railroad positions remain reported coordinates.",
+    "Three actual desktop screenshot/refinement rounds plus a final hosted regression passed. Physical iPhone/iPad touch and hardware performance remain unverified.",
+    "Historical release validation below does not apply to this release.",
+    "Checksums cover the release files listed; the manifest excludes itself. Original repository files outside this release are preserved."
   ],
+  "historicalRelease": {
+    "version": "2.4.0",
+    "releaseDate": "2026-12-31",
+    "baseArchive": "StreetCode_NYC_2.3_Audited.zip",
+    "baseArchiveSha256": "90235bc9d61f302e7eea73c3874324adbc7b03604f99d308cc24ac407edf7f7a",
+    "baseCommit": "d0d27f739dab8ec4cd465ac0d1ef810f4705a745",
+    "githubUpdated": true,
+    "deployed": true,
+    "deploymentId": "01a2d100-59a7-7a0c-b7b3-bf0229e651af",
+    "deploymentUrl": "https://streetcodenyc.angelovasquez.net/",
+    "deploymentSource": "git",
+    "gitAutoDeploymentEnabled": true,
+    "validation": {
+      "testsPassed": 155,
+      "localHttpSmokeChecksPassed": 24,
+      "httpLiveChecksPassed": 42,
+      "directRegionalLiveChecksPassed": 11,
+      "publicChecksPassed": 20,
+      "geometryModelsChecked": 5,
+      "visualReviewRounds": 3,
+      "productionBuild": "passed",
+      "physicalIOS": "not tested",
+      "hardwareFPS": "not measured",
+      "backgroundPush": "not configured"
+    },
+    "notes": [
+      "Version 2.4 was restored in the personal fork and deployed to the existing Hostinger app. Deployment fields record the first verified Git build, not a promise that it remains the latest; see docs/GITHUB_HOSTINGER_SYNC.md.",
+      "All 103 files in docs/verification/2.4-production-source.json match the previously deployed application. Migration changes affect documentation and release bookkeeping only.",
+      "Files present only in the original GitHub repository are preserved separately; this manifest lists the restored release package and migration documentation.",
+      "Validation below retains the original 2.4 audit scope; current migration checks are separately recorded in migrationValidation and the migration receipt.",
+      "This manifest excludes its own checksum."
+    ],
+    "sourceRepository": "AngelV-26/streetcode-nyc",
+    "originalRepository": "AMV9978/streetcode-nyc",
+    "sourceBranch": "main",
+    "synchronizationStatus": "complete",
+    "hostingMigrationStatus": "verified",
+    "deploymentRecordScope": "first-verified-git-deployment",
+    "deploymentVerifiedAt": "2027-01-01T11:28:47.243502Z",
+    "migrationReceipt": "docs/verification/2.4-github-hostinger-migration.json",
+    "historicalArchiveDeployment": {
+      "buildId": "01a2ceef-9982-7195-90b1-34d8ac73d0f8",
+      "receipt": "docs/verification/2.4-deployment.json"
+    },
+    "migrationValidation": {
+      "baselineHttp": 21,
+      "stagingHttp": 21,
+      "productionHttp": 21,
+      "applicationSourceFilesMatched": 103,
+      "physicalIOS": "not tested during migration",
+      "backgroundPush": "not configured"
+    },
+    "deploymentCompletedAt": "2027-01-01T11:27:11Z"
+  },
   "files": [
     {
       "path": ".env.example",
@@ -57,11 +113,11 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "ddf9bf78e05658d5fd610e90f44d885d9769dcb7adce37858376a8b6a0410d3b"
+      "sha256": "c15dc17385efcc94a47d952240c605f955c0640bc9efa313e274ff68905f8256"
     },
     {
       "path": "README.md",
-      "sha256": "fb86579b294fc619bed889f86149efcd0d7b315369109a3872de5d106dd7b147"
+      "sha256": "176d89fcab0fff2ea6f79a3d666b953b3152360eed7b78c0f37c1d2e52b45c41"
     },
     {
       "path": "START_HERE.md",
@@ -121,7 +177,7 @@
     },
     {
       "path": "app/api/region-subway/route.ts",
-      "sha256": "f4c8705c6311d9880c8f2bfa329a83b6756e3f798c3589cb046d26531a9b226d"
+      "sha256": "f11b8f5f033cc84f2c1bc9f4f4c097333747a2689dd269d9fdc829f13b1fdd49"
     },
     {
       "path": "app/api/reliability/route.ts",
@@ -145,19 +201,19 @@
     },
     {
       "path": "app/components/regional/LiveTrainPanel.tsx",
-      "sha256": "727000f6a605998ff5d5c3d0a1c95568479f4295b1c25339bfb724139eebad64"
+      "sha256": "2a863ec2ae851ceab1e1701f71131ae7c57280be07f0ef99938cf7a6693dcb6e"
     },
     {
       "path": "app/components/regional/RailScene.tsx",
-      "sha256": "9756ae82aa8c245ad93ad13ab5e411566e2a594228f03797199c14f375252bb2"
+      "sha256": "c1d252de6cdf94b039bae78e140bc7112d15b939ecf0f6f75c4596acbb42059d"
     },
     {
       "path": "app/components/regional/RegionalHome.tsx",
-      "sha256": "7329b439579601aaee9669916aa4917a307e177481c8538fc014850a70f214b4"
+      "sha256": "dff2eaea1036de95cb0a05a3c2c2f1432424fb331f13e9d400362966d3effe88"
     },
     {
       "path": "app/components/regional/regional.module.css",
-      "sha256": "3f402d6c29c4d263bc2222e73397f8dad2f7a56e4ee3a02e0141038ad0878c85"
+      "sha256": "24a1786122a4e3e1b1df7a888c06e7c2760185bc25c89505429c0e362119adf4"
     },
     {
       "path": "app/error.module.css",
@@ -222,6 +278,10 @@
     {
       "path": "docs/COMMUTES_VALIDATION.md",
       "sha256": "300c28526e66762f3e36644fb913e4119d49010d75765378d3fee0b841067c48"
+    },
+    {
+      "path": "docs/COMPACT_LIVE_MAP.md",
+      "sha256": "3dd096af8a898a2124add28eb1a0ad83adb15ca8643e7441687ce18f17969b16"
     },
     {
       "path": "docs/DESIGN_DIRECTION.md",
@@ -404,6 +464,62 @@
       "sha256": "4f4cddd80915040d0414c98539fbb5981d61dfd92cd743278e5e079ef98a59ea"
     },
     {
+      "path": "docs/verification/2.4.1-build.txt",
+      "sha256": "0126f7361804e2b691e6d78613f08e365ac59d99f50d625d993bdfa7e846000c"
+    },
+    {
+      "path": "docs/verification/2.4.1-compact-map.json",
+      "sha256": "f21505667b9e049757a1165abd100dd68509af8ea0f513fce400bcd120a2de89"
+    },
+    {
+      "path": "docs/verification/2.4.1-geometry.json",
+      "sha256": "a5f63cb75b2f68b8c477916fa89b2ed23d5685846a1b18333476001fac09ca4f"
+    },
+    {
+      "path": "docs/verification/2.4.1-http-smoke.json",
+      "sha256": "3ee9830c9dd035fadd63a67ee86d78b0baa811de7fcf087c07a9cdf02fd6bb49"
+    },
+    {
+      "path": "docs/verification/2.4.1-live-regional.txt",
+      "sha256": "d399a5b99a020faa6740ba1ec4f7dfe3dc2b9383aa009eddbe63bfd8972e11ae"
+    },
+    {
+      "path": "docs/verification/2.4.1-preview-build.txt",
+      "sha256": "6e2e95f442a8a4b1867b07be019700a959dc12b0fec64966aa374d5768d3e8eb"
+    },
+    {
+      "path": "docs/verification/2.4.1-preview-http-final.json",
+      "sha256": "d58d18d01a834393e06837245b6c7a79b042f41852418f8ce93dd1782143a9ea"
+    },
+    {
+      "path": "docs/verification/2.4.1-preview-http.json",
+      "sha256": "46b99d0b3dc70438fc9ac4363fdf1121e5f9dbcb80c7f64c4ca10df7ede26f3b"
+    },
+    {
+      "path": "docs/verification/2.4.1-preview-initial-probe.txt",
+      "sha256": "0ee2cf836b22c59453f3eea7f4c8ba3666547aa1365b6cafc38ede23d61494c9"
+    },
+    {
+      "path": "docs/verification/2.4.1-preview-regional-final.txt",
+      "sha256": "e1a837d3d0322bc0e6dc4ba366cea325df37abe3575d8b26d1f2da1460551191"
+    },
+    {
+      "path": "docs/verification/2.4.1-preview-regional.txt",
+      "sha256": "1f245646a72aff7070ee24070fc19432abe557843e043216cef21e3c09b69d2a"
+    },
+    {
+      "path": "docs/verification/2.4.1-preview-review.json",
+      "sha256": "e1678ebfe8c566c3dfd22aad04f2a9a877cce988626bc5befe23b74c1ff8ca70"
+    },
+    {
+      "path": "docs/verification/2.4.1-preview-tests.txt",
+      "sha256": "f1343cecc8c684e40a3c8cbbf6dbbb027758036b891e3d696562ffbc23e8ff83"
+    },
+    {
+      "path": "docs/verification/2.4.1-tests.txt",
+      "sha256": "4360de13927cbc3aaec78b9725b8ad0c64fdb965b25ff0fc558a3d2ed6deef38"
+    },
+    {
       "path": "docs/verification/build.txt",
       "sha256": "e552560a5ffcaff0ad4ca7d65a4028a4b9da364c7e45b43bd4c281c7856812dd"
     },
@@ -441,7 +557,7 @@
     },
     {
       "path": "lib/client/regional-data.js",
-      "sha256": "7e5881bc1eb7f3d295f0836655b6d474f876499216d06b436a60718ba30da314"
+      "sha256": "56121f7926d9ab51750bded83d621f64a34bfcf0b84abd6aefb806d68d420ed6"
     },
     {
       "path": "lib/client/request.js",
@@ -497,11 +613,11 @@
     },
     {
       "path": "lib/regional-subway.js",
-      "sha256": "5410dd93e1bc55933945870f1270ba9b5b2828980517fc591ac93f59b6398815"
+      "sha256": "d95064b5ca953aa1a6bba81bef035febdcf486bfb870bc16e2e01a25914f94f6"
     },
     {
       "path": "lib/scene/city.ts",
-      "sha256": "8dd2dcb9224696d247c5ba3f4b50abd6acf8f49f27044075c064e19d1c7282c3"
+      "sha256": "8564b1576db949a7b75f1efc3429ad5412e06e8cc0f9f88bac569f6be83e4c4b"
     },
     {
       "path": "lib/scene/cutaway.js",
@@ -509,7 +625,7 @@
     },
     {
       "path": "lib/scene/fleet.js",
-      "sha256": "9eca77bb218cb97288a854a04694b4a89ec450ad7cb1e649163b1739b7d25647"
+      "sha256": "ca3bc58a567e27d3b8368f66dadbc426928156e4d883eab0d72a6a969ee5144b"
     },
     {
       "path": "lib/scene/interaction.js",
@@ -517,7 +633,11 @@
     },
     {
       "path": "lib/scene/labels.ts",
-      "sha256": "df44a2fa5cec522a28693752836405b182e38761cab6a2e7243a2a35d09323b5"
+      "sha256": "10482a1763333dff9918c2ecdae95808cf1e6d89957cac99570692c81daade9f"
+    },
+    {
+      "path": "lib/scene/motion.js",
+      "sha256": "dbe723f1671755e7c4e04beba142f283d8e9e5612622e937b2a8a4dfdec37197"
     },
     {
       "path": "lib/scene/quality.js",
@@ -525,7 +645,7 @@
     },
     {
       "path": "lib/scene/train.ts",
-      "sha256": "a7ad21684cfd13e22d8dd5e3a4cba212434092bd0696f1daae25481a74034ae9"
+      "sha256": "688b5e10b4de606d22e365ce49fc1a5b7e0970b804ccdefe81b84241702afcb1"
     },
     {
       "path": "lib/transit/client-data.js",
@@ -597,11 +717,11 @@
     },
     {
       "path": "package-lock.json",
-      "sha256": "f57ae5b80356c55d7ec6996b0bd6033cde87b1db54f0940dab38963ec56bcf5d"
+      "sha256": "e66031e0a137adf7146b86fd18095a0d03be30c20b966d9b216dce60e78980f4"
     },
     {
       "path": "package.json",
-      "sha256": "4386122346c302f0616736ac7d025498dffadd5e7172a20cab1399817df5e5c2"
+      "sha256": "0faaee6f5f62e46461b5531ff836d7dce6d5ae37b0813f5dd9b01e1b1b29c200"
     },
     {
       "path": "public/favicon.svg",
@@ -657,7 +777,7 @@
     },
     {
       "path": "public/release.json",
-      "sha256": "3b4c5821342c518dbe961f1aff0ca62ea2db78a27b46c733288e3370acba41d4"
+      "sha256": "72e94f9c607874ae4b66e49fbfa5d4952410c29f0e427f32f7a4d9a4193d02f5"
     },
     {
       "path": "public/stations.json",
@@ -697,7 +817,7 @@
     },
     {
       "path": "scripts/regional-smoke.mjs",
-      "sha256": "0443796b3f4a5888ed25be41eed7a9644b6bc952d0508f9d46dad5116f4ef4f5"
+      "sha256": "4ca843b878f0654de4d098d513d091064ce25c86d3b4c244c13f385231ba75e5"
     },
     {
       "path": "scripts/smoke.mjs",
@@ -753,11 +873,11 @@
     },
     {
       "path": "tests/region-subway.test.js",
-      "sha256": "0c65d4e157e78fac56db60257a6c98a040fd0e27859c2725a52c5d0025454773"
+      "sha256": "ee28948f0cf5ca6607933f77d4c2c9dfcda1c674f5bb1cc7983eaaacb84b4fb3"
     },
     {
       "path": "tests/regional-client-data.test.js",
-      "sha256": "1fba8e988f32c83098860f0698d44fad175d1f90ff243e1b7179adc236fe2011"
+      "sha256": "c96ee70c972225d2e39bc02aae7715bac8760e045989b150a4f40a5fb8a880cc"
     },
     {
       "path": "tests/regional-routes.test.js",
@@ -773,7 +893,7 @@
     },
     {
       "path": "tests/scene.test.js",
-      "sha256": "992ed1fef182ea495549a0959536852343d787117c5900e49512d6fe3d0939f3"
+      "sha256": "7ecd3390c138d5ad936e05eac805d1c7b96ad1ca453e1f16cc792016919a5539"
     },
     {
       "path": "tests/service.test.js",
@@ -788,25 +908,19 @@
       "sha256": "7e457d9943996a8cceffe8062bfbf5f1869f591eb74341eee0ad4dea40fe137e"
     }
   ],
-  "sourceRepository": "AngelV-26/streetcode-nyc",
-  "originalRepository": "AMV9978/streetcode-nyc",
-  "sourceBranch": "main",
-  "synchronizationStatus": "complete",
-  "hostingMigrationStatus": "verified",
-  "deploymentRecordScope": "first-verified-git-deployment",
-  "deploymentVerifiedAt": "2027-01-01T11:28:47.243502Z",
-  "migrationReceipt": "docs/verification/2.4-github-hostinger-migration.json",
-  "historicalArchiveDeployment": {
-    "buildId": "01a2ceef-9982-7195-90b1-34d8ac73d0f8",
-    "receipt": "docs/verification/2.4-deployment.json"
+  "preview": {
+    "url": "https://rhythmic-magenta-lobster-06.hostingersite.com/",
+    "branch": "feature/compact-live-map",
+    "initialBuild": "01a2d7a9-dc53-7818-9bd7-49e4a4ffed67",
+    "initialCommit": "0c0370e8ab6b824c16fa9124d36160ae81489c4a",
+    "productionUnchanged": true
   },
-  "migrationValidation": {
-    "baselineHttp": 21,
-    "stagingHttp": 21,
-    "productionHttp": 21,
-    "applicationSourceFilesMatched": 103,
-    "physicalIOS": "not tested during migration",
-    "backgroundPush": "not configured"
-  },
-  "deploymentCompletedAt": "2027-01-01T11:27:11Z"
+  "previewUrl": "https://rhythmic-magenta-lobster-06.hostingersite.com/",
+  "previewTestedCodeDeployment": {
+    "sourceCommit": "1954431eb796008d5b33db6f5b091bcf3af7652b",
+    "buildId": "01a2d7c3-b774-796c-8d6e-786ef3f4ed3b",
+    "completedAt": "2027-01-02T18:58:20Z",
+    "repository": "AngelV-26/streetcode-nyc",
+    "branch": "feature/compact-live-map"
+  }
 }
