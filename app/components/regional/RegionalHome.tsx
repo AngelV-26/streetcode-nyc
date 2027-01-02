@@ -211,12 +211,15 @@ function Icon({
   );
 }
 class SceneBoundary extends Component<
-  { children: ReactNode },
+  { children: ReactNode; onReady: (ready: boolean) => void },
   { failed: boolean }
 > {
   state = { failed: false };
   static getDerivedStateFromError() {
     return { failed: true };
+  }
+  componentDidCatch() {
+    this.props.onReady(false);
   }
   render() {
     return this.state.failed ? (
@@ -282,6 +285,7 @@ export default function RegionalHome() {
   const [refresh, setRefresh] = useState(0);
   const [updatesPaused, setUpdatesPaused] = useState(false);
   const [view, setView] = useState<"city" | "train">("city");
+  const [sceneReady, setSceneReady] = useState(false);
   const [resetToken, setResetToken] = useState(0);
   const [saved, setSaved] = useState<Saved[]>([]);
   const [savedOpen, setSavedOpen] = useState(false);
@@ -781,7 +785,7 @@ export default function RegionalHome() {
                 </div>
               </div>
               <div className={styles.sceneWrap}>
-                <SceneBoundary>
+                <SceneBoundary onReady={setSceneReady}>
                   <RailScene
                     system={system}
                     routeFilter={system === "subway" ? mapLine : "all"}
@@ -797,6 +801,7 @@ export default function RegionalHome() {
                     selectedVehicleId={following}
                     onFollowEnd={stopFollowing}
                     resetToken={resetToken}
+                    onReady={setSceneReady}
                   />
                 </SceneBoundary>
                 <div className={`${styles.sceneTitle} ${view === "city" ? styles.compactMapTitle : ""}`}>
@@ -819,6 +824,7 @@ export default function RegionalHome() {
                   <button
                     title="Reset camera"
                     aria-label="Reset camera"
+                    disabled={!sceneReady}
                     onClick={() => {
                       setFollowing(null);
                       setResetToken((x) => x + 1);
@@ -848,6 +854,7 @@ export default function RegionalHome() {
                   <div role="group" aria-label="Scene view">
                     <button
                       aria-pressed={view === "city"}
+                      disabled={!sceneReady}
                       onClick={() => {
                         setView("city");
                         setFollowing(null);
@@ -858,6 +865,7 @@ export default function RegionalHome() {
                     </button>
                     <button
                       aria-pressed={view === "train"}
+                      disabled={!sceneReady}
                       onClick={() => {
                         setView("train");
                       }}

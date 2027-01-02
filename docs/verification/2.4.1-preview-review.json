@@ -38,8 +38,8 @@
     "scope": "Read-only checks on the initial preview deployment. These results do not establish visual correctness or later deployment health."
   },
   "visualReview": {
-    "status": "fixes-in-progress",
-    "actualScreenshotRefinementRoundsCompleted": 0,
+    "status": "final-regression-check-pending",
+    "actualScreenshotRefinementRoundsCompleted": 2,
     "requiredScreenshotRefinementRounds": 3,
     "firstDesktopPass": {
       "status": "issues-observed",
@@ -48,22 +48,34 @@
         "City buildings were oversized in the scene.",
         "Fleet badges were too narrow."
       ],
-      "resolution": "Fixes are in progress and require another screenshot review."
+      "resolution": "Revised preview confirms shallow blocks, readable selected labels, visible track paths and circular route badges."
     },
     "responsiveReview": "CSS review only; no completed phone or iPad browser-layout validation claimed.",
     "physicalIPhone": "not tested",
     "physicalIPad": "not tested",
-    "hardwareFPS": "not measured"
+    "hardwareFPS": "not measured",
+    "secondDesktopPass": {
+      "commit": "3a5d40a64749f5ee8249a32f5d14e54c92dedad9",
+      "buildId": "01a2d7b3-d093-7989-9fb2-2a62c3cba5ce",
+      "passed": [
+        "Station selection on map opens 14 St departures",
+        "Zoom and pause/resume controls",
+        "D line filter and train selection",
+        "LIRR and Metro-North departures load",
+        "No application console errors observed; unrelated browser-extension errors excluded"
+      ],
+      "finding": "Route annotations drew across detailed train models. Depth testing is now limited by view and guarded by a regression test. Final screenshot verification pending."
+    }
   },
   "sourceAudit": {
-    "status": "fixes-in-progress",
+    "status": "fixed and type-checked",
     "issueCount": 3,
     "areas": [
       "focus",
       "loading",
       "fallback"
     ],
-    "note": "Source audit issues require fixes and revalidation; this record does not mark them resolved."
+    "note": "Focus outline, status placement, recovery overlay, disabled covered controls, failed-canvas tab order, and late asset-response readiness are corrected; physical WebGL context-loss testing remains unperformed."
   },
   "releaseStatus": "Preview review is incomplete. This record does not certify production deployment.",
   "remaining": [

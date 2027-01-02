@@ -452,18 +452,23 @@ export function makeCity(data: MapData, rail: RailMapData | null) {
       );
   Object.values(routeGroups).forEach((routeGroup) => {
     batchLines(routeGroup);
-    // Paths are map annotations: decorative blocks must not hide a route or
-    // imply that a real underground line ends at an illustrated building.
-    routeGroup.traverse((object) => {
-      if (object instanceof THREE.Line) {
-        const material = object.material as THREE.LineBasicMaterial;
-        material.depthTest = false;
-        material.depthWrite = false;
-        object.renderOrder = 10;
-      }
-    });
     group.add(routeGroup);
   });
+  const setMapAnnotations = (enabled: boolean) => {
+    // Only the live map draws paths above its decorative blocks. The model
+    // backdrop shares these materials and must respect platform/train depth.
+    Object.values(routeGroups).forEach((routeGroup) => {
+      routeGroup.traverse((object) => {
+        if (object instanceof THREE.Line) {
+          const material = object.material as THREE.LineBasicMaterial;
+          material.depthTest = !enabled;
+          material.depthWrite = !enabled;
+          object.renderOrder = enabled ? 10 : 0;
+        }
+      });
+    });
+  };
+  setMapAnnotations(true);
   batchLines(group);
   let cutawayActive = false;
   const setTrainCutaway = (focus: THREE.Vector3 | null, camera?: THREE.Vector3) => {
@@ -484,5 +489,5 @@ export function makeCity(data: MapData, rail: RailMapData | null) {
       landmark.root.scale.y = needsTrainCutaway(landmark, focus, camera) ? 0.18 / landmark.h : 1;
     group.updateMatrixWorld(true);
   };
-  return { group, routeGroups, setTrainCutaway };
+  return { group, routeGroups, setTrainCutaway, setMapAnnotations };
 }

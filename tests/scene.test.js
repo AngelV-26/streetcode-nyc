@@ -1,5 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { stripTypeScriptTypes } from "node:module";
 import {
   createFrameLoop,
   createTapTracker,
@@ -395,4 +397,47 @@ test("panning across the city replaces capped membership while reusing GPU stora
   });
   assert.equal(fleet.children[0].count,240);
   assert.equal(fleet.children[1].count,480);
+});
+
+test("city route annotations restore model depth in the shared backdrop without replacing geometry", async () => {
+  // Match the existing route-handler harness: execute the actual TypeScript
+  // source on every supported Node version, including 22.13 without CLI flags.
+  const file = new URL("../lib/scene/city.ts", import.meta.url);
+  let source = stripTypeScriptTypes(await readFile(file, "utf8"), { mode: "strip" });
+  source = source.replace(/from (["'])([^"']+)\1/g, (_, quote, path) =>
+    `from ${quote}${path.startsWith(".") ? new URL(path, file).href : import.meta.resolve(path)}${quote}`);
+  const { makeCity } = await import("data:text/javascript;base64," + Buffer.from(source).toString("base64"));
+  const path = [[-73.98, 40.75], [-73.97, 40.76]];
+  const city = makeCity({ land: [], routes: [{ id: "D", color: "#ff6319", paths: [path] }] }, {
+    systems: {
+      lirr: { shapes: [{ id: "lirr-test", routeId: "1", coordinates: path }] },
+      mnr: { shapes: [{ id: "mnr-test", routeId: "1", coordinates: path }] },
+    },
+  });
+  const routes = [];
+  Object.values(city.routeGroups).forEach(group => group.traverse(object => {
+    if (object.isLine) routes.push({ object, geometry: object.geometry, material: object.material });
+  }));
+  assert.equal(routes.length, 3, "All three rail systems participate");
+  const background = city.group.clone();
+  const backdropRoutes = [];
+  background.traverse(object => { if (object.isLine) backdropRoutes.push(object); });
+  assert.equal(backdropRoutes.length, routes.length);
+  for (const backdrop of backdropRoutes)
+    assert(routes.some(route => route.material === backdrop.material), "The model backdrop shares route materials");
+
+  for (const enabled of [true, false, true]) {
+    city.setMapAnnotations(enabled);
+    for (const { object, geometry, material } of routes) {
+      assert.equal(object.geometry, geometry, "View changes reuse route geometry");
+      assert.equal(object.material, material, "View changes reuse materials");
+      assert.equal(material.depthTest, !enabled, "Only city routes bypass depth testing");
+      assert.equal(material.depthWrite, !enabled);
+      assert.equal(object.renderOrder, enabled ? 10 : 0);
+    }
+    for (const backdrop of backdropRoutes) {
+      assert.equal(backdrop.material.depthTest, !enabled, "Train model geometry must occlude backdrop routes");
+      assert.equal(backdrop.material.depthWrite, !enabled);
+    }
+  }
 });

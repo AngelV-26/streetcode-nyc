@@ -72,6 +72,7 @@ type Runtime = {
   vehicles: THREE.Group;
   selected: THREE.Group;
   routeGroups?: Record<string, THREE.Group>;
+  setMapAnnotations?: (enabled: boolean) => void;
   setTrainCutaway?: (
     focus: THREE.Vector3 | null,
     camera?: THREE.Vector3,
@@ -135,6 +136,7 @@ function setView(
       : `Interactive three-dimensional ${system === "subway" ? "NYC subway" : system === "lirr" ? "Long Island Rail Road" : "Metro-North"} train model. Use two fingers on touchscreens, drag with a mouse, or use arrow keys to explore. This is an illustrated fleet model, not a live train position.`,
   );
   runtime.setTrainCutaway?.(null);
+  runtime.setMapAnnotations?.(view === "city");
   runtime.followedId = null;
   runtime.cancelledFollowId = null;
   runtime.city.visible = view === "city";
@@ -243,12 +245,18 @@ export default function RailScene(props: Props) {
   const [loading, setLoading] = useState(true);
   const [mapUnavailable, setMapUnavailable] = useState(false);
   const [retry, setRetry] = useState(0);
+  const retryButton = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (failed && document.activeElement === runtime.current?.renderer.domElement)
+      retryButton.current?.focus();
+  }, [failed]);
   useEffect(() => {
     const container = host.current;
     if (!container) return;
     setFailed(false);
     setLoading(true);
     setMapUnavailable(false);
+    latest.current.onReady?.(false);
     let renderer: THREE.WebGLRenderer;
     try {
       renderer = new THREE.WebGLRenderer({
@@ -486,7 +494,7 @@ export default function RailScene(props: Props) {
         .catch(() => null),
     ])
       .then(([data, rail]) => {
-        if (stopped) return;
+        if (stopped || contextLost) return;
         const built = makeCity(data, rail);
         city.add(built.group);
         const places: [string, number, number, boolean][] = [
@@ -510,6 +518,8 @@ export default function RailScene(props: Props) {
         for (const group of built.routeGroups.subway.children)
           group.visible = !latest.current.routeFilter || latest.current.routeFilter === "all" || group.userData.routeId === latest.current.routeFilter;
         rt.setTrainCutaway = built.setTrainCutaway;
+        rt.setMapAnnotations = built.setMapAnnotations;
+        rt.setMapAnnotations(latest.current.view === "city");
         // A distant miniature skyline keeps the inspection view grounded in New York.
         background = built.group.clone();
         background.position.set(-4, -2.5, -62);
@@ -541,7 +551,7 @@ export default function RailScene(props: Props) {
         latest.current.onReady?.(true);
       })
       .catch((error) => {
-        if (stopped || (error?.name === "AbortError" && !assetsTimedOut))
+        if (stopped || contextLost || (error?.name === "AbortError" && !assetsTimedOut))
           return;
         setLoading(false);
         setMapUnavailable(true);
@@ -708,6 +718,9 @@ export default function RailScene(props: Props) {
     const lost = (event: Event) => {
       event.preventDefault();
       contextLost = true;
+      renderer.domElement.tabIndex = -1;
+      renderer.domElement.setAttribute("aria-hidden", "true");
+      controls.enabled = false;
       loop.cancel();
       setFailed(true);
       setLoading(false);
@@ -787,6 +800,9 @@ export default function RailScene(props: Props) {
           }
         } catch {
           contextLost = true;
+          renderer.domElement.tabIndex = -1;
+          renderer.domElement.setAttribute("aria-hidden", "true");
+          controls.enabled = false;
           setFailed(true);
           setLoading(false);
           latest.current.onReady?.(false);
@@ -1212,6 +1228,7 @@ export default function RailScene(props: Props) {
             arrivals still work outside the map.
           </p>
           <button
+            ref={retryButton}
             type="button"
             onClick={() => setRetry((value) => value + 1)}
             style={{

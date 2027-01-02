@@ -11,13 +11,13 @@
   "intendedProductionUrl": "https://streetcodenyc.angelovasquez.net/",
   "releaseStatus": "isolated-preview-under-visual-review",
   "validation": {
-    "testsPassed": 173,
+    "testsPassed": 174,
     "productionBuild": "passed",
     "typescript": "passed",
     "localHttpSmokeChecksPassed": 24,
     "liveRegionalHttpChecksPassed": 12,
     "geometryChecks": "passed",
-    "visualReviewRounds": 0,
+    "visualReviewRounds": 2,
     "physicalIOS": "not tested",
     "hardwareFPS": "not measured",
     "backgroundPush": "separate branch; unchanged by this release"
@@ -25,7 +25,7 @@
   "notes": [
     "This is a compact map update on the existing 2.4 app. Production is unchanged until this release is merged and deployed.",
     "Subway vehicle positions are estimated from fresh stop data; movement is bounded by arrival and freshness deadlines. Railroad positions remain reported coordinates.",
-    "Three visual review rounds and physical iPhone/iPad checks have not been completed for this release.",
+    "Two screenshot/refinement rounds completed; final browser regression review and physical iPhone/iPad checks remain.",
     "Historical release validation below does not apply to this release.",
     "Checksums cover the release files listed; the manifest excludes itself. Original repository files outside this release are preserved."
   ],
@@ -202,11 +202,11 @@
     },
     {
       "path": "app/components/regional/RailScene.tsx",
-      "sha256": "e585b1701b1ca0a3e27d745f84b475956461da9a058ee737e1cec43802cc0a2f"
+      "sha256": "6e80c75231b7743dd035bbd39108707b50728ea3d5a7f425100d8394ec6ab85f"
     },
     {
       "path": "app/components/regional/RegionalHome.tsx",
-      "sha256": "c7ee7a5025a036c503fb639b421043c36abaed25005b322f22fc0e4152aa9486"
+      "sha256": "22344453a465d6d51be8e4e8e64bf6aae54a87d8059315113f5563ef75e143ec"
     },
     {
       "path": "app/components/regional/regional.module.css",
@@ -482,7 +482,7 @@
     },
     {
       "path": "docs/verification/2.4.1-preview-build.txt",
-      "sha256": "ce267ce55267e6d6c151178059b19fc24d3b9be23b8ec72dd29b741a7d413bda"
+      "sha256": "78205da0125d313a18eccc39df30f72cb643d1d0fb880ad78daf866b037113e5"
     },
     {
       "path": "docs/verification/2.4.1-preview-http.json",
@@ -498,11 +498,11 @@
     },
     {
       "path": "docs/verification/2.4.1-preview-review.json",
-      "sha256": "bed8271ede73d886c31085fa5a02f5af40b8ef51a704ffa1d7047969069bdc2a"
+      "sha256": "047947cbb3d8ce6bb7472263837a4ef8fae7bbdb70778fb233330e550f437c98"
     },
     {
       "path": "docs/verification/2.4.1-preview-tests.txt",
-      "sha256": "d7542337b9f7c6b70851ea8b253218ab7275e01861744efb45d0fd7cd61faa01"
+      "sha256": "6a098582e7b83eb4a09cb5ef2c6903ebdaa2919d87ea4b5a88e0361e7a9d7cae"
     },
     {
       "path": "docs/verification/2.4.1-tests.txt",
@@ -606,7 +606,7 @@
     },
     {
       "path": "lib/scene/city.ts",
-      "sha256": "fbdd044b9435e0e3e5789d0cd60801af5be26d1e8e648d8e3a121713a59e7631"
+      "sha256": "8564b1576db949a7b75f1efc3429ad5412e06e8cc0f9f88bac569f6be83e4c4b"
     },
     {
       "path": "lib/scene/cutaway.js",
@@ -882,7 +882,7 @@
     },
     {
       "path": "tests/scene.test.js",
-      "sha256": "120ac5fd45d398269c608e53c8a8494f0997789edbc53dac31a0baac22295260"
+      "sha256": "7ecd3390c138d5ad936e05eac805d1c7b96ad1ca453e1f16cc792016919a5539"
     },
     {
       "path": "tests/service.test.js",
