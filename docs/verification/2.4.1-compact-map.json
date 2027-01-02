@@ -38,7 +38,7 @@
       "checkedAt": "2027-01-02T18:49:24.338Z"
     },
     "visualReviewScope": "Three actual desktop screenshot/refinement rounds",
-    "finalExtraRegression": "pending for latest overview-label and station-change fixes on deployed preview",
+    "finalExtraRegression": "passed on isolated preview 1954431eb796008d5b33db6f5b091bcf3af7652b",
     "responsiveReview": "CSS reviewed; complete mobile browser/touch and physical iOS testing not claimed"
   },
   "liveObservation": {
@@ -99,14 +99,14 @@
     "Map requests do not block station arrivals"
   ],
   "limits": [
-    "Three desktop screenshot/refinement rounds completed; extra deployed regression of latest local fixes remains pending.",
+    "Three desktop screenshot/refinement rounds and the additional hosted regression passed. Physical iPhone/iPad checks remain.",
     "No comparative speed claim against Subwaze has been measured.",
     "Subway motion is estimated, not GPS, and requires fresh time-bounded stop predictions.",
     "Train styles and buildings are illustrations, not exact equipment assignments or surveyed architecture.",
     "Background push branch, production site, deployment source, DNS and notification schedule were not changed.",
     "Physical iPhone/iPad and hardware FPS remain untested/unmeasured.",
     "Responsive CSS review does not certify complete mobile touch or WebGL recovery behavior.",
-    "Hosted receipts validate commit 457284a00e7a2fcb6e02fa06e37dce7d22fd22ba and precede the latest two local UI fixes."
+    "Hosted API receipts validate 457284a; final browser regression validates 1954431, whose additional code changes only refine display/loading."
   ],
   "deployment": {
     "productionDeployed": false,
@@ -121,15 +121,23 @@
       "source": "Hostinger connector confirmation from parent agent"
     },
     "checkedAt": "2027-01-02T18:49:24.338Z",
-    "latestLocalFixes": "174 tests and production build passed; additional deployed regression pending"
+    "latestLocalFixes": "174 tests, production build and final hosted desktop regression passed",
+    "testedCodeDeployment": {
+      "sourceCommit": "1954431eb796008d5b33db6f5b091bcf3af7652b",
+      "buildId": "01a2d7c3-b774-796c-8d6e-786ef3f4ed3b",
+      "completedAt": "2027-01-02T18:58:20Z",
+      "repository": "AngelV-26/streetcode-nyc",
+      "branch": "feature/compact-live-map"
+    }
   },
   "visualReview": {
     "completedDesktopRounds": 3,
-    "status": "final-extra-regression-pending",
+    "status": "desktop-preview-reviewed",
     "round1": "Label occlusion, oversized city buildings and narrow fleet badges found and revised.",
     "round2": "Station selection, zoom, pause, D line and rail boards checked; train-detail annotation depth issue found and fixed.",
-    "round3": "Corrected Metro-North train-model depth and NYC overview verified; oversized overview label and false stale warning during station changes found and fixed locally. Tests/build passed; extra deployed regression pending.",
-    "history": "2.4.1-preview-review.json"
+    "round3": "Corrected Metro-North train-model depth and NYC overview verified. Overview label and station-loading refinements were then deployed and verified in an additional desktop regression.",
+    "history": "2.4.1-preview-review.json",
+    "extraRegression": "Passed; see 2.4.1-preview-review.json for exact scope and source."
   },
   "initialPreviewFailure": {
     "path": "/rail-data.json",

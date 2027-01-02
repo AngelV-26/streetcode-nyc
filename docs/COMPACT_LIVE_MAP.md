@@ -38,14 +38,14 @@ The opportunity is fast access to useful travel information, clear data uncertai
 
 ## Validation and release status
 
-The candidate is deployed to an isolated [Hostinger preview](https://rhythmic-magenta-lobster-06.hostingersite.com/) from `feature/compact-live-map`; the public app remains unchanged. Three desktop screenshot/refinement rounds are complete; an additional deployed regression pass is pending for the latest two fixes. [Verification record](verification/2.4.1-compact-map.json).
+The candidate is deployed to an isolated [Hostinger preview](https://rhythmic-magenta-lobster-06.hostingersite.com/) from `feature/compact-live-map`; the public app remains unchanged. Three desktop screenshot/refinement rounds and an additional hosted regression pass are complete. [Verification record](verification/2.4.1-compact-map.json).
 
 - 174 automated tests passed, including motion expiry, pause/resume selection, bounded fleet updates, cached feed normalization and malformed-response rejection.
 - Production build and TypeScript passed after the latest overview-label and station-change UI fixes.
 - 24 local HTTP smoke checks passed.
 - 20 hosted site/API checks and 12 regional checks passed on preview commit `457284a00e7a2fcb6e02fa06e37dce7d22fd22ba`, build `01a2d7ba-3aee-7199-9285-466fc4d48d4c`. All eight subway feeds were fresh; both alert formats and two planner examples worked. Regional checks covered all three networks, the independent subway map, invalid requests and isolated expiry/refresh-failure cases using recorded official rail payloads. D and SI were present. See the [HTTP receipt](verification/2.4.1-preview-http-final.json) and [regional receipt](verification/2.4.1-preview-regional-final.txt). These hosted checks precede the last two local UI fixes.
 - Geometry, cutaway and route-gap checks passed.
-- Three actual desktop screenshot/refinement rounds are complete. Round 1 found label occlusion, oversized buildings and narrow fleet badges; revisions were checked in round 2. Round 2 found route annotations crossing detailed train models. Round 3 verified corrected Metro-North train-model depth and the NYC overview, then found an oversized overview label and a false stale warning during station changes. Those last two issues are fixed locally and passed tests/build; extra deployed regression verification remains pending.
+- Three actual desktop screenshot/refinement rounds are complete. Round 1 found label occlusion, oversized buildings and narrow fleet badges; revisions were checked in round 2. Round 2 found route annotations crossing detailed train models. Round 3 verified corrected Metro-North train-model depth and the NYC overview, then found an oversized overview label and a false stale warning during station changes. Those last two issues passed tests/build and the extra hosted regression on commit `1954431eb796008d5b33db6f5b091bcf3af7652b`, build `01a2d7c3-b774-796c-8d6e-786ef3f4ed3b` (completed January 2 at 18:58:20 UTC). Overview/reset, neutral station/network loading, pause/resume and train-model depth were verified.
 - Responsive CSS was reviewed. Physical iPhone/iPad testing and hardware FPS measurement remain unperformed; complete mobile touch and WebGL recovery validation is not claimed. Automated checks do not establish a glitch-free application.
 - The final hosted snapshot contained 222 subway estimates (34 moving), 27 LIRR vehicles and 25 Metro-North vehicles. These counts are transient. One initial `/rail-data.json` request returned HTTP 503 for an unknown reason; one retry succeeded, and the final hosted checks passed without retries.
 
@@ -54,6 +54,6 @@ The public app remains on 2.4. Background push remains parked in `feature/2.5-co
 ### Release sequence
 
 1. Keep this feature branch on the isolated preview and leave production and the existing notification test environment intact.
-2. Deploy the latest two fixes and complete the additional regression pass, recording the exact commit/build. Verify the overview label and station-change loading state. Validate phone/tablet layouts and touch interactions, pause, stale data and WebGL recovery; keep physical-device limits explicit.
+2. Review the deployed preview on physical phones/tablets. Validate touch selection, two-finger pan/zoom, pause, stale data and WebGL recovery; keep physical-device limits explicit. Desktop checks are complete; device certification is not claimed.
 3. After checks pass, merge the reviewed branch into `main`, which is already connected to the existing Hostinger app.
 4. Verify the Hostinger build source and public `/release.json` (`2.4.1`), then repeat live endpoint and interface checks. A successful GitHub commit alone is not a completed deployment.

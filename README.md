@@ -6,7 +6,7 @@ Team Project 13 for the NYU LeetCode BootCamp.
 
 **Public app:** [streetcodenyc.angelovasquez.net](https://streetcodenyc.angelovasquez.net) · **Maintained fork:** [AngelV-26/streetcode-nyc](https://github.com/AngelV-26/streetcode-nyc) · **Original group repository:** [AMV9978/streetcode-nyc](https://github.com/AMV9978/streetcode-nyc)
 
-**The compact live map is deployed to a separate [Hostinger preview](https://rhythmic-magenta-lobster-06.hostingersite.com/). The public app remains on 2.4; final preview review is in progress.** See [the map release notes](docs/COMPACT_LIVE_MAP.md) for scope and validation.
+**The compact live map is deployed to a separate [Hostinger preview](https://rhythmic-magenta-lobster-06.hostingersite.com/). Three desktop review rounds and a final regression pass are complete. The public app remains on 2.4; physical iPhone/iPad validation is still needed.** See [the map release notes](docs/COMPACT_LIVE_MAP.md) for scope and validation.
 
 **The previous version 2.4 was synchronized with the maintained fork and deployed through GitHub.** The existing Hostinger app now builds `AngelV-26/streetcode-nyc` → `main`. The first Git deployment passed 21 production HTTP checks after the same source tree passed 21 staging checks. See the [GitHub–Hostinger synchronization record](docs/GITHUB_HOSTINGER_SYNC.md) for the verified commits, builds and receipts. The [release audit](docs/AUDIT_2_4.md) and other dated records retain their original scope; subsequent deployments must be checked separately.
 

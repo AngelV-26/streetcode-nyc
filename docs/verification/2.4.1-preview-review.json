@@ -1,10 +1,10 @@
 {
   "version": "2.4.1",
-  "recordType": "preview-review-in-progress",
-  "recordedAt": "2027-01-02T18:37:23.277584+00:00",
+  "recordType": "isolated-preview-review",
+  "recordedAt": "2027-01-02T19:01:06.621319+00:00",
   "reviewDate": "2027-01-02",
   "timezone": "America/New_York",
-  "status": "in-progress",
+  "status": "desktop-preview-reviewed",
   "preview": {
     "domain": "rhythmic-magenta-lobster-06.hostingersite.com",
     "url": "https://rhythmic-magenta-lobster-06.hostingersite.com/",
@@ -15,6 +15,13 @@
       "branch": "feature/compact-live-map",
       "commit": "0c0370e8ab6b824c16fa9124d36160ae81489c4a",
       "tree": "4f8cc8d56f7b9d531f00a976fe480ca73d7b02ac"
+    },
+    "testedCodeDeployment": {
+      "sourceCommit": "1954431eb796008d5b33db6f5b091bcf3af7652b",
+      "buildId": "01a2d7c3-b774-796c-8d6e-786ef3f4ed3b",
+      "completedAt": "2027-01-02T18:58:20Z",
+      "repository": "AngelV-26/streetcode-nyc",
+      "branch": "feature/compact-live-map"
     }
   },
   "httpValidation": {
@@ -35,7 +42,7 @@
       "subsequentAttempt": "one retry passed; full regional checks healthy",
       "log": "2.4.1-preview-initial-probe.txt"
     },
-    "scope": "Read-only checks on isolated preview. Latest backend checks passed on 457284a; subsequent changes are display/loading refinements, with final browser regression pending.",
+    "scope": "Read-only backend checks passed on 457284a. Subsequent changes only refine display/loading; final desktop browser regression passed on 1954431.",
     "latestSiteAndApiChecks": {
       "passed": 20,
       "total": 20,
@@ -50,7 +57,7 @@
     }
   },
   "visualReview": {
-    "status": "final-regression-check-pending",
+    "status": "three-refinement-rounds-and-final-desktop-regression-complete",
     "actualScreenshotRefinementRoundsCompleted": 3,
     "requiredScreenshotRefinementRounds": 3,
     "firstDesktopPass": {
@@ -92,7 +99,26 @@
         "Full-size station label masks the city at overview zoom",
         "Station changes briefly show a stale-data message before loading starts"
       ],
-      "resolution": "Both refined locally; extra hosted regression check pending."
+      "resolution": "Both refinements deployed and verified in the final desktop regression pass."
+    },
+    "finalRegression": {
+      "sourceCommit": "1954431eb796008d5b33db6f5b091bcf3af7652b",
+      "buildId": "01a2d7c3-b774-796c-8d6e-786ef3f4ed3b",
+      "completedAt": "2027-01-02T18:58:20Z",
+      "repository": "AngelV-26/streetcode-nyc",
+      "branch": "feature/compact-live-map",
+      "passed": [
+        "Full-city overview hides the large station label and retains the station pin",
+        "Reset/close zoom restores selected station label",
+        "Bryant Park station selection shows neutral loading in both board and footer",
+        "LIRR and Metro-North network switches show loading and then official departures",
+        "Pause and resume controls retain the board and update footer correctly",
+        "Switching networks while paused completes the requested fetch without an indefinite spinner",
+        "Metro-North train study retains correct depth after network changes",
+        "Switching back to subway live map restores route lines and selected station label"
+      ],
+      "console": "No application console error observed in the inspected sample; unrelated browser-extension errors excluded",
+      "scope": "Desktop cloud browser. No physical iOS test, hardware FPS measurement, induced network outage or induced WebGL context loss performed."
     }
   },
   "sourceAudit": {
@@ -105,11 +131,10 @@
     ],
     "note": "Focus outline, status placement, recovery overlay, disabled covered controls, failed-canvas tab order, and late asset-response readiness are corrected; physical WebGL context-loss testing remains unperformed."
   },
-  "releaseStatus": "Preview review is incomplete. This record does not certify production deployment.",
+  "releaseStatus": "Isolated preview deployed and desktop-reviewed. Production remains on 2.4; this record is not a production-release certification.",
   "remaining": [
-    "Verify final overview-label and station-loading refinements on hosted preview.",
-    "Validate phone/tablet layouts and physical touch interactions.",
-    "Keep physical-device and frame-rate limitations explicit.",
-    "Record final tested source commit and Hostinger build."
+    "Physical iPhone/iPad touch, layout and performance review before production rollout.",
+    "Induced WebGL context-loss and offline recovery browser validation remain unperformed; source/unit checks are recorded separately.",
+    "No comparative device speed benchmark against Subwaze has been measured."
   ]
 }
