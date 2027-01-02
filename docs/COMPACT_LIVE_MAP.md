@@ -1,6 +1,6 @@
 # StreetCode NYC: compact live map
 
-January 1, 2027. Version 2.4.1. Built on production commit `612981609e657a569a2d3a5eb1c0e24b31981f56`.
+January 2, 2027. Version 2.4.1. Built on production commit `612981609e657a569a2d3a5eb1c0e24b31981f56`.
 
 The goal is a small, useful live train layer inside StreetCode's existing map. It is not a separate Subwaze clone. The subway planner, LIRR/Metro-North boards, saved stops, group attribution and pending notification work remain separate and intact.
 
@@ -38,14 +38,14 @@ The opportunity is fast access to useful travel information, clear data uncertai
 
 ## Validation and release status
 
-The candidate is under review on `feature/compact-live-map`; it is not deployed to the public app. [Verification record](verification/2.4.1-compact-map.json).
+The candidate is deployed to an isolated [Hostinger preview](https://rhythmic-magenta-lobster-06.hostingersite.com/) from `feature/compact-live-map`; the public app remains unchanged. Visual review is in progress. [Verification record](verification/2.4.1-compact-map.json).
 
 - 173 automated tests passed, including motion expiry, pause/resume selection, bounded fleet updates, cached feed normalization and malformed-response rejection.
 - Production build and TypeScript passed.
 - 24 local HTTP smoke checks passed.
 - 12 live regional HTTP checks passed, covering all three networks, the independent subway map, invalid requests and safe stale-data handling. All eight subway feeds responded in that snapshot; D and SI were present.
 - Geometry, cutaway and route-gap checks passed.
-- Visual review of this candidate, three screenshot/refinement rounds, and physical iPhone/iPad testing are still outstanding. Automated checks do not establish visual polish or hardware frame rate.
+- Visual review of this candidate is in progress; three screenshot/refinement rounds and physical iPhone/iPad testing are not yet complete. Automated checks do not establish visual polish or hardware frame rate.
 
 The public app remains on 2.4. Background push remains parked in `feature/2.5-commute-push` / PR #2 and is not enabled by this map work.
 

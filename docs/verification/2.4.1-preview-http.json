@@ -1,0 +1,200 @@
+{
+  "startedAt": "2027-01-02T18:34:00.493Z",
+  "checkedAt": "2027-01-02T18:34:04.338Z",
+  "base": "https://rhythmic-magenta-lobster-06.hostingersite.com",
+  "scope": "Read-only HTTP checks against isolated Hostinger preview; no user records written.",
+  "passed": 20,
+  "total": 20,
+  "results": [
+    {
+      "path": "/",
+      "passed": true,
+      "status": 200,
+      "seconds": 2.61,
+      "appContent": true
+    },
+    {
+      "path": "/release.json",
+      "passed": true,
+      "status": 200,
+      "seconds": 2.63,
+      "version": "2.4.1"
+    },
+    {
+      "path": "/subway",
+      "passed": true,
+      "status": 200,
+      "seconds": 2.84,
+      "appContent": true
+    },
+    {
+      "path": "/commutes",
+      "passed": true,
+      "status": 200,
+      "seconds": 2.87,
+      "appContent": true
+    },
+    {
+      "path": "/api/commutes/config",
+      "passed": true,
+      "status": 200,
+      "seconds": 0.15,
+      "backgroundServiceAvailable": false,
+      "monitorRunning": false
+    },
+    {
+      "path": "/api/arrivals?feed=bdfm",
+      "passed": true,
+      "status": 200,
+      "seconds": 0.24,
+      "predictions": 1033,
+      "sourceTimestamp": 1798914839,
+      "stale": false
+    },
+    {
+      "path": "/api/arrivals?feed=ace",
+      "passed": true,
+      "status": 200,
+      "seconds": 0.28,
+      "predictions": 945,
+      "sourceTimestamp": 1798914842,
+      "stale": false
+    },
+    {
+      "path": "/api/arrivals?feed=numbered",
+      "passed": true,
+      "status": 200,
+      "seconds": 0.33,
+      "predictions": 3022,
+      "sourceTimestamp": 1798914840,
+      "stale": false
+    },
+    {
+      "path": "/api/arrivals?feed=g",
+      "passed": true,
+      "status": 200,
+      "seconds": 0.2,
+      "predictions": 312,
+      "sourceTimestamp": 1798914838,
+      "stale": false
+    },
+    {
+      "path": "/api/arrivals?feed=jz",
+      "passed": true,
+      "status": 200,
+      "seconds": 0.2,
+      "predictions": 431,
+      "sourceTimestamp": 1798914839,
+      "stale": false
+    },
+    {
+      "path": "/api/arrivals?feed=l",
+      "passed": true,
+      "status": 200,
+      "seconds": 0.2,
+      "predictions": 571,
+      "sourceTimestamp": 1798914842,
+      "stale": false
+    },
+    {
+      "path": "/api/arrivals?feed=nqrw",
+      "passed": true,
+      "status": 200,
+      "seconds": 0.2,
+      "predictions": 1297,
+      "sourceTimestamp": 1798914843,
+      "stale": false
+    },
+    {
+      "path": "/api/arrivals?feed=si",
+      "passed": true,
+      "status": 200,
+      "seconds": 0.21,
+      "predictions": 85,
+      "sourceTimestamp": 1798914841,
+      "stale": false
+    },
+    {
+      "path": "/api/journey?from=L03&to=L01&readyIn=3",
+      "passed": true,
+      "status": 200,
+      "seconds": 0.27,
+      "found": true,
+      "feedsChecked": 8,
+      "legs": 1,
+      "missingFeeds": []
+    },
+    {
+      "path": "/api/alerts?format=protobuf",
+      "passed": true,
+      "status": 200,
+      "seconds": 0.27,
+      "advisories": 193,
+      "sourceTimestamp": 1798914129,
+      "fallback": false
+    },
+    {
+      "path": "/api/alerts?format=json",
+      "passed": true,
+      "status": 200,
+      "seconds": 0.31,
+      "advisories": 193,
+      "sourceTimestamp": 1798914129,
+      "fallback": false
+    },
+    {
+      "path": "/api/journey?from=invalid&to=L01",
+      "passed": true,
+      "status": 400,
+      "seconds": 0.11,
+      "invalidInputRejected": true
+    },
+    {
+      "path": "/api/arrivals?feed=invalid",
+      "passed": true,
+      "status": 400,
+      "seconds": 0.11,
+      "invalidInputRejected": true
+    },
+    {
+      "path": "/api/arrivals?feed=l&stop=L03",
+      "passed": true,
+      "status": 200,
+      "seconds": 0.13,
+      "predictions": 24
+    },
+    {
+      "path": "/api/journey?from=127&to=235&readyIn=3&scope=complex",
+      "passed": true,
+      "status": 200,
+      "seconds": 0.13,
+      "found": true,
+      "options": 1,
+      "tripsScanned": 239
+    }
+  ],
+  "limitations": [
+    "HTTP checks do not test WebGL visuals, touch gestures or hardware frame rates.",
+    "Feed counts and estimated trip availability are transient observations."
+  ],
+  "initialProbe": {
+    "path": "/rail-data.json",
+    "status": 503,
+    "subsequentRegionalProbe": "12/12 passed",
+    "cause": "Unconfirmed transient response; initial body and headers were not retained. Not attributed to application startup."
+  },
+  "regionalChecks": {
+    "passed": 12,
+    "log": "2.4.1-preview-regional.txt",
+    "subwayMapStatus": "live",
+    "missingFeeds": [],
+    "sampleVehicles": 212,
+    "sampleMovingEstimates": 26,
+    "dPresent": true,
+    "siPresent": true,
+    "railroadBoards": [
+      "lirr",
+      "mnr"
+    ]
+  }
+}

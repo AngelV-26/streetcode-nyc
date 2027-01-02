@@ -1,0 +1,76 @@
+{
+  "version": "2.4.1",
+  "recordType": "preview-review-in-progress",
+  "recordedAt": "2027-01-02T18:37:23.277584+00:00",
+  "reviewDate": "2027-01-02",
+  "timezone": "America/New_York",
+  "status": "in-progress",
+  "preview": {
+    "domain": "rhythmic-magenta-lobster-06.hostingersite.com",
+    "url": "https://rhythmic-magenta-lobster-06.hostingersite.com/",
+    "initialDeployment": {
+      "buildId": "01a2d7a9-dc53-7818-9bd7-49e4a4ffed67",
+      "completedAt": "2027-01-02T18:30:06Z",
+      "repository": "AngelV-26/streetcode-nyc",
+      "branch": "feature/compact-live-map",
+      "commit": "0c0370e8ab6b824c16fa9124d36160ae81489c4a",
+      "tree": "4f8cc8d56f7b9d531f00a976fe480ca73d7b02ac"
+    }
+  },
+  "httpValidation": {
+    "siteAndApiChecks": {
+      "passed": 20,
+      "total": 20,
+      "receipt": "2.4.1-preview-http.json"
+    },
+    "regionalChecks": {
+      "passed": 12,
+      "total": 12,
+      "log": "2.4.1-preview-regional.txt"
+    },
+    "initialProbe": {
+      "path": "/rail-data.json",
+      "status": 503,
+      "cause": "unknown",
+      "subsequentAttempt": "one retry passed; full regional checks healthy",
+      "log": "2.4.1-preview-initial-probe.txt"
+    },
+    "scope": "Read-only checks on the initial preview deployment. These results do not establish visual correctness or later deployment health."
+  },
+  "visualReview": {
+    "status": "fixes-in-progress",
+    "actualScreenshotRefinementRoundsCompleted": 0,
+    "requiredScreenshotRefinementRounds": 3,
+    "firstDesktopPass": {
+      "status": "issues-observed",
+      "findings": [
+        "A map label was occluded.",
+        "City buildings were oversized in the scene.",
+        "Fleet badges were too narrow."
+      ],
+      "resolution": "Fixes are in progress and require another screenshot review."
+    },
+    "responsiveReview": "CSS review only; no completed phone or iPad browser-layout validation claimed.",
+    "physicalIPhone": "not tested",
+    "physicalIPad": "not tested",
+    "hardwareFPS": "not measured"
+  },
+  "sourceAudit": {
+    "status": "fixes-in-progress",
+    "issueCount": 3,
+    "areas": [
+      "focus",
+      "loading",
+      "fallback"
+    ],
+    "note": "Source audit issues require fixes and revalidation; this record does not mark them resolved."
+  },
+  "releaseStatus": "Preview review is incomplete. This record does not certify production deployment.",
+  "remaining": [
+    "Complete and verify the visual and source-audit fixes.",
+    "Complete three actual screenshot/refinement rounds.",
+    "Validate responsive layouts and touch interactions.",
+    "Keep physical-device and frame-rate limitations explicit.",
+    "Record the final tested commit and Hostinger build after revisions."
+  ]
+}

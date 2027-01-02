@@ -799,7 +799,7 @@ export default function RegionalHome() {
                     resetToken={resetToken}
                   />
                 </SceneBoundary>
-                <div className={styles.sceneTitle}>
+                <div className={`${styles.sceneTitle} ${view === "city" ? styles.compactMapTitle : ""}`}>
                   <span>
                     {view === "city"
                       ? "STREETCODE / NYC"
@@ -948,7 +948,7 @@ export default function RegionalHome() {
                             onClick={() => selectVehicle(v.id)}
                             aria-pressed={following === v.id}
                           >
-                            <span className={styles.fleetNumber} style={system === "subway" ? { background: lineColor(v.routeId || ""), color: lineText(v.routeId || "") } : undefined}>
+                            <span className={system === "subway" ? styles.routeBullet : styles.fleetNumber} style={system === "subway" ? { background: lineColor(v.routeId || ""), color: lineText(v.routeId || "") } : undefined}>
                               {system === "subway" ? v.routeId : v.trainNumber || "Train"}
                             </span>
                             <span>
@@ -1158,11 +1158,7 @@ export default function RegionalHome() {
                       }
                       style={{
                         background: routeColor(d.routeId),
-                        color:
-                          system !== "subway" ||
-                          ["N", "Q", "R", "W"].includes(d.routeId)
-                            ? "#182526"
-                            : "#fff",
+                        color: system === "subway" ? lineText(d.routeId) : "#182526",
                       }}
                     >
                       {system === "subway" ? (

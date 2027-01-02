@@ -33,13 +33,45 @@ function labelTexture(title: string, subtitle?: string) {
 }
 
 export function makeStationLabel(name: string) {
-  const map = labelTexture(name, "SELECTED STATION");
-  if (!map) return null;
+  const canvas = document.createElement("canvas");
+  canvas.width = 640;
+  canvas.height = 168;
+  const context = canvas.getContext("2d");
+  if (!context) return null;
+  context.fillStyle = "#14292d";
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.fillStyle = "#f3c43d";
+  context.fillRect(0, 0, 10, canvas.height);
+  context.fillStyle = "#f6f1e4";
+  context.textBaseline = "middle";
+  // Two lines preserve readable station names on a narrow phone screen.
+  let lines: string[] = [];
+  let fontSize = 44;
+  do {
+    context.font = `600 ${fontSize}px "IBM Plex Sans", Arial, sans-serif`;
+    lines = [""];
+    for (const word of name.trim().split(/\s+/)) {
+      const index = lines.length - 1;
+      const candidate = lines[index] ? `${lines[index]} ${word}` : word;
+      if (lines[index] && context.measureText(candidate).width > 568) lines.push(word);
+      else lines[index] = candidate;
+    }
+    if (lines.length <= 2 || fontSize <= 30) break;
+    fontSize -= 2;
+  } while (true);
+  if (lines.length > 2) lines = [lines[0], lines.slice(1).join(" ")];
+  lines.forEach((text, index) => context.fillText(text, 36, lines.length === 1 ? 84 : 58 + index * 52, 568));
+  const map = new THREE.CanvasTexture(canvas);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.minFilter = THREE.LinearFilter;
+  map.generateMipmaps = false;
   const sprite = new THREE.Sprite(
-    new THREE.SpriteMaterial({ map, depthWrite: false }),
+    new THREE.SpriteMaterial({ map, depthWrite: false, depthTest: false, transparent: true }),
   );
-  sprite.scale.set(18, 4.5, 1);
-  sprite.center.set(0.05, 0.5);
+  sprite.scale.set(18, 18 * canvas.height / canvas.width, 1);
+  sprite.center.set(0.5, 0.5);
+  sprite.renderOrder = 100;
+  sprite.userData.labelAspect = canvas.height / canvas.width;
   return sprite;
 }
 

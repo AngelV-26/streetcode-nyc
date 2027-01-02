@@ -1,6 +1,6 @@
 {
   "version": "2.4.1",
-  "releaseDate": "2027-01-01",
+  "releaseDate": "2027-01-02",
   "baseCommit": "612981609e657a569a2d3a5eb1c0e24b31981f56",
   "sourceRepository": "AngelV-26/streetcode-nyc",
   "originalRepository": "AMV9978/streetcode-nyc",
@@ -9,7 +9,7 @@
   "deployed": false,
   "deploymentId": null,
   "intendedProductionUrl": "https://streetcodenyc.angelovasquez.net/",
-  "releaseStatus": "awaiting-visual-verification",
+  "releaseStatus": "isolated-preview-under-visual-review",
   "validation": {
     "testsPassed": 173,
     "productionBuild": "passed",
@@ -110,7 +110,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "25cca08d1c7dd4ba257e7af6fc97b2b8c386227c6e39d180e8425f0785730866"
+      "sha256": "c15dc17385efcc94a47d952240c605f955c0640bc9efa313e274ff68905f8256"
     },
     {
       "path": "README.md",
@@ -202,15 +202,15 @@
     },
     {
       "path": "app/components/regional/RailScene.tsx",
-      "sha256": "a664ef1fd4127054e97656ded8aac37a8425496480fdcc3a7b0f1521177de9dd"
+      "sha256": "e585b1701b1ca0a3e27d745f84b475956461da9a058ee737e1cec43802cc0a2f"
     },
     {
       "path": "app/components/regional/RegionalHome.tsx",
-      "sha256": "7ecb81adc606c25117d43416bd5f736d3381fe99a62ed1d07d1bf74b3040ec70"
+      "sha256": "c7ee7a5025a036c503fb639b421043c36abaed25005b322f22fc0e4152aa9486"
     },
     {
       "path": "app/components/regional/regional.module.css",
-      "sha256": "e4084eee959e6d1e8f40c464fdc641495b3cca4ab17026a1fb2f0f3269727a5e"
+      "sha256": "24a1786122a4e3e1b1df7a888c06e7c2760185bc25c89505429c0e362119adf4"
     },
     {
       "path": "app/error.module.css",
@@ -278,7 +278,7 @@
     },
     {
       "path": "docs/COMPACT_LIVE_MAP.md",
-      "sha256": "8f9824a1ca4d5213f3efce80bb13145b3086467b240fd9a3a1509297c67c6a43"
+      "sha256": "404fbf4ca6f8f412d4f3bfc937e05889d403fe7fb1abfe2d1ea6e229acaae36d"
     },
     {
       "path": "docs/DESIGN_DIRECTION.md",
@@ -481,6 +481,30 @@
       "sha256": "d399a5b99a020faa6740ba1ec4f7dfe3dc2b9383aa009eddbe63bfd8972e11ae"
     },
     {
+      "path": "docs/verification/2.4.1-preview-build.txt",
+      "sha256": "ce267ce55267e6d6c151178059b19fc24d3b9be23b8ec72dd29b741a7d413bda"
+    },
+    {
+      "path": "docs/verification/2.4.1-preview-http.json",
+      "sha256": "46b99d0b3dc70438fc9ac4363fdf1121e5f9dbcb80c7f64c4ca10df7ede26f3b"
+    },
+    {
+      "path": "docs/verification/2.4.1-preview-initial-probe.txt",
+      "sha256": "0ee2cf836b22c59453f3eea7f4c8ba3666547aa1365b6cafc38ede23d61494c9"
+    },
+    {
+      "path": "docs/verification/2.4.1-preview-regional.txt",
+      "sha256": "1f245646a72aff7070ee24070fc19432abe557843e043216cef21e3c09b69d2a"
+    },
+    {
+      "path": "docs/verification/2.4.1-preview-review.json",
+      "sha256": "bed8271ede73d886c31085fa5a02f5af40b8ef51a704ffa1d7047969069bdc2a"
+    },
+    {
+      "path": "docs/verification/2.4.1-preview-tests.txt",
+      "sha256": "d7542337b9f7c6b70851ea8b253218ab7275e01861744efb45d0fd7cd61faa01"
+    },
+    {
       "path": "docs/verification/2.4.1-tests.txt",
       "sha256": "4360de13927cbc3aaec78b9725b8ad0c64fdb965b25ff0fc558a3d2ed6deef38"
     },
@@ -582,7 +606,7 @@
     },
     {
       "path": "lib/scene/city.ts",
-      "sha256": "57444b5c6ed40caf279e07fc5921c9973d3be098ef1a063626c313509fc28ba7"
+      "sha256": "fbdd044b9435e0e3e5789d0cd60801af5be26d1e8e648d8e3a121713a59e7631"
     },
     {
       "path": "lib/scene/cutaway.js",
@@ -598,7 +622,7 @@
     },
     {
       "path": "lib/scene/labels.ts",
-      "sha256": "febee57174fe6741f5643ae736e594bcc4ca38fec093b73af85b30260897e9b8"
+      "sha256": "10482a1763333dff9918c2ecdae95808cf1e6d89957cac99570692c81daade9f"
     },
     {
       "path": "lib/scene/motion.js",
@@ -872,5 +896,12 @@
       "path": "tsconfig.json",
       "sha256": "7e457d9943996a8cceffe8062bfbf5f1869f591eb74341eee0ad4dea40fe137e"
     }
-  ]
+  ],
+  "preview": {
+    "url": "https://rhythmic-magenta-lobster-06.hostingersite.com/",
+    "branch": "feature/compact-live-map",
+    "initialBuild": "01a2d7a9-dc53-7818-9bd7-49e4a4ffed67",
+    "initialCommit": "0c0370e8ab6b824c16fa9124d36160ae81489c4a",
+    "productionUnchanged": true
+  }
 }

@@ -293,9 +293,11 @@ export function makeCity(data: MapData, rail: RailMapData | null) {
           ((lat > 40.742 && lat < 40.766) || (lat > 40.702 && lat < 40.718));
         const midtown =
           borough.name === "Manhattan" && lat > 40.742 && lat < 40.766;
+        // Low relief supplies geographic texture, not surveyed building
+        // heights. Keep the transit network readable at station zoom.
         const height =
-          (skyline || midtown ? 4 : 1.4) +
-          Math.pow(random(), 3) * (midtown ? 14 : skyline ? 9 : 3.7);
+          (skyline ? 0.32 : 0.18) +
+          Math.pow(random(), 3) * (midtown ? 0.7 : skyline ? 0.5 : 0.32);
         buildings.push({
           x,
           z,
@@ -402,9 +404,10 @@ export function makeCity(data: MapData, rail: RailMapData | null) {
       landmark.add(needle);
     }
   };
-  addLandmark(-73.9857, 40.7484, 20, 1.9, 4); // Empire State
-  addLandmark(-74.0134, 40.7127, 23, 2.1, 4.5); // One World Trade Center
-  addLandmark(-73.9756, 40.7516, 16, 1.7, 3); // Chrysler
+  // Landmarks retain depth without towering over nearby station labels.
+  addLandmark(-73.9857, 40.7484, 6.5, 1.9, 1.3); // Empire State
+  addLandmark(-74.0134, 40.7127, 8, 2.1, 1.5); // One World Trade Center
+  addLandmark(-73.9756, 40.7516, 5.5, 1.7, 1); // Chrysler
   const routeGroups: Record<string, THREE.Group> = {
     subway: new THREE.Group(),
     lirr: new THREE.Group(),
@@ -449,6 +452,16 @@ export function makeCity(data: MapData, rail: RailMapData | null) {
       );
   Object.values(routeGroups).forEach((routeGroup) => {
     batchLines(routeGroup);
+    // Paths are map annotations: decorative blocks must not hide a route or
+    // imply that a real underground line ends at an illustrated building.
+    routeGroup.traverse((object) => {
+      if (object instanceof THREE.Line) {
+        const material = object.material as THREE.LineBasicMaterial;
+        material.depthTest = false;
+        material.depthWrite = false;
+        object.renderOrder = 10;
+      }
+    });
     group.add(routeGroup);
   });
   batchLines(group);

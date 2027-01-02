@@ -91,6 +91,7 @@ type Runtime = {
   updateVehiclePositions: (now: number, animate?: boolean) => boolean;
   displayedVehiclePoses: Map<string, ReturnType<typeof vehiclePose>>;
   selectedTrainModel: THREE.Group | null;
+  selectedStationLabel: THREE.Sprite | null;
   refreshFleetMembership: () => void;
   pendingFleetRefresh: boolean;
 };
@@ -285,7 +286,7 @@ export default function RailScene(props: Props) {
     renderer.shadowMap.autoUpdate = false;
     renderer.shadowMap.needsUpdate = true;
     renderer.domElement.style.cssText =
-      "display:block;width:100%;height:100%;touch-action:pan-y;outline:none";
+      "display:block;width:100%;height:100%;touch-action:pan-y";
     renderer.domElement.setAttribute(
       "aria-label",
       "Interactive three-dimensional New York rail model. Use two fingers on touchscreens, drag with a mouse, or use arrow keys to explore. Tap a station or a live train. Subway movement is estimated between stops.",
@@ -456,6 +457,7 @@ export default function RailScene(props: Props) {
       motionActive: false,
       updateVehiclePositions: () => false,
       selectedTrainModel: null,
+      selectedStationLabel: null,
       displayedVehiclePoses: new Map(),
       refreshFleetMembership: () => {},
       pendingFleetRefresh: false,
@@ -725,6 +727,7 @@ export default function RailScene(props: Props) {
     };
     reduced.addEventListener("change", motionPreferenceChanged);
     let lastVehicleFrame = 0;
+    const labelViewPosition = new THREE.Vector3();
     const render = (time: number) => {
       if (stopped || !visible || document.hidden || contextLost) return false;
       // The display train is parked. Rendering is driven by input, camera
@@ -763,6 +766,15 @@ export default function RailScene(props: Props) {
       const changed = controls.update();
       if (changed || rt.transitioning || rt.dirty) {
         try {
+          if (rt.selectedStationLabel) {
+            // Center the annotation and keep its screen width legible at every
+            // zoom, including narrow phones. No textures rebuild while moving.
+            camera.updateMatrixWorld();
+            labelViewPosition.copy(rt.selectedStationLabel.position).applyMatrix4(camera.matrixWorldInverse);
+            const pixelsToWorld = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * Math.abs(labelViewPosition.z) / Math.max(1, container.clientHeight);
+            const labelWidth = Math.min(240, Math.max(120, container.clientWidth - 40)) * pixelsToWorld;
+            rt.selectedStationLabel.scale.set(labelWidth, labelWidth * rt.selectedStationLabel.userData.labelAspect, 1);
+          }
           const renderStarted = performance.now();
           renderer.render(scene, camera);
           const renderDuration = performance.now() - renderStarted;
@@ -1044,6 +1056,7 @@ export default function RailScene(props: Props) {
     if (!rt) return;
     disposeTree(rt.selected);
     rt.selected.clear();
+    rt.selectedStationLabel = null;
     rt.invalidate(true);
     const station = props.selectedStation;
     if (!station || !isOnTable(station.lon, station.lat)) return;
@@ -1052,30 +1065,31 @@ export default function RailScene(props: Props) {
       focusStation(rt, station);
     }
     const pin = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.38, 0.38, 8, 10),
+      new THREE.CylinderGeometry(0.2, 0.2, 3, 10),
       new THREE.MeshStandardMaterial({
         color: 0xd8a635,
         metalness: 0.3,
         roughness: 0.35,
       }),
     );
-    pin.position.set(p.x, 5.4, p.z);
+    pin.position.set(p.x, 2.9, p.z);
     pin.castShadow = true;
     rt.selected.add(pin);
     const head = new THREE.Mesh(
-      new THREE.SphereGeometry(1.2, 16, 10),
+      new THREE.SphereGeometry(0.65, 16, 10),
       new THREE.MeshStandardMaterial({
         color: 0xf2c14b,
         metalness: 0.2,
         roughness: 0.3,
       }),
     );
-    head.position.set(p.x, 9.4, p.z);
+    head.position.set(p.x, 4.4, p.z);
     head.castShadow = true;
     rt.selected.add(head);
     const label = makeStationLabel(station.name);
     if (label) {
-      label.position.set(p.x + 1.7, 9.4, p.z);
+      label.position.set(p.x, 7, p.z);
+      rt.selectedStationLabel = label;
       rt.selected.add(label);
     }
     const ring = new THREE.Mesh(
@@ -1139,11 +1153,13 @@ export default function RailScene(props: Props) {
       )}
       {loading && !failed && (
         <div
+          role="status"
           style={{
             position: "absolute",
             left: 24,
-            bottom: 24,
-            zIndex: 2,
+            right: 24,
+            bottom: 132,
+            zIndex: 4,
             padding: "10px 14px",
             background: "#f0eadb",
             color: "#203334",
@@ -1156,12 +1172,13 @@ export default function RailScene(props: Props) {
       )}
       {mapUnavailable && !failed && (
         <div
+          role="status"
           style={{
             position: "absolute",
             left: 24,
-            bottom: 24,
+            bottom: 132,
             right: 24,
-            zIndex: 2,
+            zIndex: 4,
             padding: "10px 14px",
             background: "#f0eadb",
             color: "#203334",
@@ -1178,18 +1195,21 @@ export default function RailScene(props: Props) {
           style={{
             position: "absolute",
             inset: 0,
-            display: "grid",
-            placeContent: "center",
-            padding: 32,
+            zIndex: 5,
+            overflowY: "auto",
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            padding: 24,
             color: "#243c3d",
             background: "#d3ddd3",
             textAlign: "center",
           }}
         >
-          <strong style={{ fontSize: 24 }}>Your trains are still here.</strong>
-          <p style={{ maxWidth: 370, fontSize: 16, lineHeight: 1.6 }}>
-            This device could not display the 3D view. You can still choose a
-            station and check departures using the controls beside the map.
+          <strong style={{ fontSize: 24, marginTop: "auto" }}>Your trains are still here.</strong>
+          <p style={{ maxWidth: 370, fontSize: 16, lineHeight: 1.5 }}>
+            This device could not display the 3D map. Station search and live
+            arrivals still work outside the map.
           </p>
           <button
             type="button"
@@ -1201,6 +1221,8 @@ export default function RailScene(props: Props) {
               border: 0,
               fontSize: 16,
               cursor: "pointer",
+              marginBottom: "auto",
+              flexShrink: 0,
             }}
           >
             Reload 3D view

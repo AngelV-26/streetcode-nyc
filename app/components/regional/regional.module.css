@@ -350,11 +350,15 @@
   outline: none;
 }
 .sceneLoading {
+  position: relative;
+  z-index: 5;
   height: 100%;
-  min-height: 450px;
+  min-height: 0;
+  overflow-y: auto;
   display: flex;
   align-items: center;
   justify-content: center;
+  justify-content: safe center;
   flex-direction: column;
   gap: 17px;
   padding: 30px;
@@ -2441,6 +2445,7 @@
 .root .cityAnnotation { display: none; }
 .root .sceneTitle { top: 18px; left: 20px; }
 .root .sceneTitle h3 { font-size: 25px; }
+.root .compactMapTitle { display: none; }
 .root .intro h1 { font-size: clamp(62px, 6.3vw, 96px); }
 .root .intro { padding: 28px 0; }
 @media (max-width: 1200px) {
