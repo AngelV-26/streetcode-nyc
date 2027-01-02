@@ -3,8 +3,8 @@
   "date": "2027-01-02",
   "timezone": "America/New_York",
   "baseCommit": "612981609e657a569a2d3a5eb1c0e24b31981f56",
-  "branch": "feature/compact-live-map",
-  "deployed": false,
+  "branch": "main",
+  "deployed": true,
   "validation": {
     "unitAndIntegrationTests": {
       "passed": 174,
@@ -103,14 +103,14 @@
     "No comparative speed claim against Subwaze has been measured.",
     "Subway motion is estimated, not GPS, and requires fresh time-bounded stop predictions.",
     "Train styles and buildings are illustrations, not exact equipment assignments or surveyed architecture.",
-    "Background push branch, production site, deployment source, DNS and notification schedule were not changed.",
+    "Background push branch, deployment settings, DNS and notification schedule were not changed; the reviewed app was promoted to production on January 2.",
     "Physical iPhone/iPad and hardware FPS remain untested/unmeasured.",
     "Responsive CSS review does not certify complete mobile touch or WebGL recovery behavior.",
     "Hosted API receipts validate 457284a; final browser regression validates 1954431, whose additional code changes only refine display/loading."
   ],
   "deployment": {
-    "productionDeployed": false,
-    "productionStatus": "unchanged; remains on 2.4",
+    "productionDeployed": true,
+    "productionStatus": "2.4.1 live; backup and post-deployment checks completed",
     "previewDeployed": true,
     "previewUrl": "https://rhythmic-magenta-lobster-06.hostingersite.com/",
     "branch": "feature/compact-live-map",
@@ -128,6 +128,21 @@
       "completedAt": "2027-01-02T18:58:20Z",
       "repository": "AngelV-26/streetcode-nyc",
       "branch": "feature/compact-live-map"
+    },
+    "production": {
+      "repository": "AngelV-26/streetcode-nyc",
+      "branch": "main",
+      "sourceCommit": "318fec8c26a043153071c8e08fee27c776716129",
+      "sourceTree": "bf70edc0f3c7a96bedf2f7838df4f05fc0f6f52d",
+      "buildId": "01a2d7cf-e48c-70ac-8939-7ff55fa436c1",
+      "completedAt": "2027-01-02T19:11:37Z",
+      "state": "completed",
+      "gitAutoDeploymentEnabled": true,
+      "nodeVersion": 24,
+      "framework": "Next.js",
+      "packageManager": "npm",
+      "buildCommand": "npm run build",
+      "outputDirectory": ".next"
     }
   },
   "visualReview": {
@@ -145,5 +160,7 @@
     "cause": "unknown",
     "recovery": "one retry passed; final hosted checks passed without retry",
     "receipt": "2.4.1-preview-initial-probe.txt"
-  }
+  },
+  "recordScope": "Candidate and preview audit history, with production promotion status appended below.",
+  "productionVerificationReceipt": "2.4.1-production-deployment.json"
 }

@@ -2,6 +2,8 @@
 
 ## 2.4.1 — 2027-01-02
 
+- Deployed the reviewed update to the existing public domain at 19:11:37 UTC (2:11:37 PM Eastern), after preserving the previous source and a full Hostinger backup.
+- Production verification passed 20 site/API checks, 10 regional hosted checks and 2 isolated expiry/failure tests; desktop browser interactions were checked after deployment. See [the production record and rollback guide](docs/PRODUCTION_2_4_1.md).
 - Added a compact, independently refreshed subway train layer inside the existing NYC map.
 - Estimated movement follows mapped track paths only when fresh stop predictions bound a segment. Recent station reports remain station anchors, not invented GPS.
 - Added a line filter, zoom/north/NYC controls, train next-stop details, motion pause, and a smaller responsive layout.

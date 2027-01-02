@@ -1,0 +1,104 @@
+{
+  "version": "2.4.1",
+  "date": "2027-01-02",
+  "timezone": "America/New_York",
+  "productionUrl": "https://streetcodenyc.angelovasquez.net/",
+  "recordScope": "First verified production deployment of 2.4.1. A subsequent documentation-only commit may be the latest main/build; application source is unchanged.",
+  "deployment": {
+    "repository": "AngelV-26/streetcode-nyc",
+    "branch": "main",
+    "sourceCommit": "318fec8c26a043153071c8e08fee27c776716129",
+    "sourceTree": "bf70edc0f3c7a96bedf2f7838df4f05fc0f6f52d",
+    "buildId": "01a2d7cf-e48c-70ac-8939-7ff55fa436c1",
+    "completedAt": "2027-01-02T19:11:37Z",
+    "state": "completed",
+    "gitAutoDeploymentEnabled": true,
+    "nodeVersion": 24,
+    "framework": "Next.js",
+    "packageManager": "npm",
+    "buildCommand": "npm run build",
+    "outputDirectory": ".next"
+  },
+  "reviewedPreview": {
+    "url": "https://rhythmic-magenta-lobster-06.hostingersite.com/",
+    "sourceCommit": "2c6e542d8b3a1aed162a2c52a5aeb1859e471a77",
+    "sourceTree": "bf70edc0f3c7a96bedf2f7838df4f05fc0f6f52d",
+    "treeMatchesProductionMerge": true,
+    "applicationChangesDuringPromotion": false
+  },
+  "backup": {
+    "sourceBranch": "backup/production-2.4.0-2027-01-02",
+    "previousCommit": "612981609e657a569a2d3a5eb1c0e24b31981f56",
+    "previousBuildId": "01a2d106-42de-7133-b269-63f7de6bf7c8",
+    "sourceBranchReadBackVerified": true,
+    "hostingBackup": {
+      "scope": "Hostinger account files and databases",
+      "snapshotAt": "2027-01-02T19:09:35Z",
+      "completedAt": "2027-01-02T19:10:18Z",
+      "status": "completed",
+      "fileSnapshotPresenceVerified": true,
+      "completedBeforeMerge": true
+    },
+    "restorePerformed": false,
+    "rollbackTested": false
+  },
+  "verification": {
+    "preDeploymentBaseline": {
+      "passed": 20,
+      "total": 20,
+      "receipt": "2.4.1-production-baseline.json"
+    },
+    "automatedTestsBeforePromotion": 174,
+    "productionBuild": "passed",
+    "typescript": "passed",
+    "githubActions": {
+      "runId": 53344458268,
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/AngelV-26/streetcode-nyc/actions/runs/53344458268"
+    },
+    "productionSiteAndApi": {
+      "passed": 20,
+      "total": 20,
+      "receipt": "2.4.1-production-http.json"
+    },
+    "regional": {
+      "passed": 12,
+      "total": 12,
+      "scope": "10 hosted endpoint checks plus 2 isolated expiry/refresh-failure checks using official payloads",
+      "receipt": "2.4.1-production-regional.json"
+    },
+    "desktopBrowser": {
+      "checkedThrough": "2027-01-02T19:16:14Z",
+      "status": "passed",
+      "checks": [
+        "Homepage and 3D rail scene render",
+        "D line map filter",
+        "Bryant station keyboard search and D/F arrivals",
+        "D train selection, next stops and 3D train model",
+        "LIRR Penn Station board and map",
+        "Metro-North Grand Central board and map",
+        "My commutes page and honest background-service-unavailable state",
+        "Subway planner: Union Sq to Grand Central returned a direct 6 train with live predictions",
+        "Map zoom, pause/resume and all-borough view",
+        "No application console errors in captured session (browser extension errors excluded)"
+      ],
+      "persistentUserDataChanged": false
+    }
+  },
+  "unchanged": [
+    "Production domain and DNS",
+    "Hostinger build settings and Git source",
+    "Notification configuration and separate notification preview",
+    "Saved user commute records"
+  ],
+  "limits": [
+    "Physical iPhone/iPad testing was not performed; desktop browser checks do not prove physical touch behavior.",
+    "Hardware FPS and comparative performance against Subwaze were not measured.",
+    "No induced offline or WebGL context-loss browser test was performed.",
+    "Live feed counts and route options vary; some official advisories were old enough to trigger the visible stale/unverified warning.",
+    "Subway locations and movement are estimates, not GPS; train models illustrate networks rather than identified equipment.",
+    "Background push remains unavailable on production; this release does not enable it.",
+    "Backups were created and verified as present; no restoration was executed."
+  ]
+}

@@ -38,7 +38,9 @@ The opportunity is fast access to useful travel information, clear data uncertai
 
 ## Validation and release status
 
-The candidate is deployed to an isolated [Hostinger preview](https://rhythmic-magenta-lobster-06.hostingersite.com/) from `feature/compact-live-map`; the public app remains unchanged. Three desktop screenshot/refinement rounds and an additional hosted regression pass are complete. [Verification record](verification/2.4.1-compact-map.json).
+Version 2.4.1 is live on [the public app](https://streetcodenyc.angelovasquez.net/). Hostinger completed build `01a2d7cf-e48c-70ac-8939-7ff55fa436c1` from merge commit `318fec8c26a043153071c8e08fee27c776716129` on January 2, 2027, at 19:11:37 UTC (2:11:37 PM Eastern). The previous 2.4 source and a full hosting backup were preserved before the merge. [Production verification and rollback](PRODUCTION_2_4_1.md).
+
+The isolated [Hostinger preview](https://rhythmic-magenta-lobster-06.hostingersite.com/) remains separate. Three desktop screenshot/refinement rounds and an additional preview regression preceded production. The following development/preview evidence retains its original tested source and scope; [the dated compact-map record](verification/2.4.1-compact-map.json) is not a replacement for the production record.
 
 - 174 automated tests passed, including motion expiry, pause/resume selection, bounded fleet updates, cached feed normalization and malformed-response rejection.
 - Production build and TypeScript passed after the latest overview-label and station-change UI fixes.
@@ -49,11 +51,13 @@ The candidate is deployed to an isolated [Hostinger preview](https://rhythmic-ma
 - Responsive CSS was reviewed. Physical iPhone/iPad testing and hardware FPS measurement remain unperformed; complete mobile touch and WebGL recovery validation is not claimed. Automated checks do not establish a glitch-free application.
 - The final hosted snapshot contained 222 subway estimates (34 moving), 27 LIRR vehicles and 25 Metro-North vehicles. These counts are transient. One initial `/rail-data.json` request returned HTTP 503 for an unknown reason; one retry succeeded, and the final hosted checks passed without retries.
 
-The public app remains on 2.4. Background push remains parked in `feature/2.5-commute-push` / PR #2 and is not enabled by this map work.
+After deployment, all 20 production site/API checks and 10 regional hosted endpoint checks passed. Two additional isolated expiry/refresh-failure tests using official railroad payloads passed. The production browser review covered the 3D scene, D-line selection, station search and train details, all three network boards, map controls, the commute setup message and a subway journey. No application console error was observed in the inspected sample; unrelated browser-extension errors were excluded. Official alerts showed a stale/unverified warning during the planner review: successful alert-format checks do not guarantee fresh source data.
 
-### Release sequence
+Background push remains parked in `feature/2.5-commute-push` / PR #2. Its configuration was unchanged and notifications were not enabled by this release.
 
-1. Keep this feature branch on the isolated preview and leave production and the existing notification test environment intact.
-2. Review the deployed preview on physical phones/tablets. Validate touch selection, two-finger pan/zoom, pause, stale data and WebGL recovery; keep physical-device limits explicit. Desktop checks are complete; device certification is not claimed.
-3. After checks pass, merge the reviewed branch into `main`, which is already connected to the existing Hostinger app.
-4. Verify the Hostinger build source and public `/release.json` (`2.4.1`), then repeat live endpoint and interface checks. A successful GitHub commit alone is not a completed deployment.
+### Deployment and further verification
+
+1. The previous source is preserved at `backup/production-2.4.0-2027-01-02`, pointing to `612981609e657a569a2d3a5eb1c0e24b31981f56`. Hostinger completed a full account files-and-databases backup before the merge, with snapshot time 19:09:35 UTC.
+2. PR #3 was merged into `main`, and Hostinger deployed the verified source to the existing domain. The preview remains separate; no ZIP upload is required.
+3. Production release, live endpoints and desktop interactions were checked after the deployment. Detailed evidence and rollback steps are in [PRODUCTION_2_4_1.md](PRODUCTION_2_4_1.md).
+4. Physical iPhone/iPad touch, layout and performance checks remain needed. Induced browser offline/WebGL-context-loss recovery and comparative device-speed benchmarks are not claimed by these checks.

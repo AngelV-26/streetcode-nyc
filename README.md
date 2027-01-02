@@ -6,7 +6,7 @@ Team Project 13 for the NYU LeetCode BootCamp.
 
 **Public app:** [streetcodenyc.angelovasquez.net](https://streetcodenyc.angelovasquez.net) · **Maintained fork:** [AngelV-26/streetcode-nyc](https://github.com/AngelV-26/streetcode-nyc) · **Original group repository:** [AMV9978/streetcode-nyc](https://github.com/AMV9978/streetcode-nyc)
 
-**The compact live map is deployed to a separate [Hostinger preview](https://rhythmic-magenta-lobster-06.hostingersite.com/). Three desktop review rounds and a final regression pass are complete. The public app remains on 2.4; physical iPhone/iPad validation is still needed.** See [the map release notes](docs/COMPACT_LIVE_MAP.md) for scope and validation.
+**Version 2.4.1 is live on [streetcodenyc.angelovasquez.net](https://streetcodenyc.angelovasquez.net/).** Hostinger completed the production update on January 2, 2027, at 2:11:37 PM Eastern (19:11:37 UTC), after the previous source and a full hosting backup were preserved. Production HTTP and desktop browser checks passed. Physical iPhone/iPad validation and hardware performance measurements remain outstanding. See [the production record and rollback guide](docs/PRODUCTION_2_4_1.md) and [the map release notes](docs/COMPACT_LIVE_MAP.md).
 
 **The previous version 2.4 was synchronized with the maintained fork and deployed through GitHub.** The existing Hostinger app now builds `AngelV-26/streetcode-nyc` → `main`. The first Git deployment passed 21 production HTTP checks after the same source tree passed 21 staging checks. See the [GitHub–Hostinger synchronization record](docs/GITHUB_HOSTINGER_SYNC.md) for the verified commits, builds and receipts. The [release audit](docs/AUDIT_2_4.md) and other dated records retain their original scope; subsequent deployments must be checked separately.
 
@@ -14,7 +14,7 @@ Team Project 13 for the NYU LeetCode BootCamp.
 
 ## What is new
 
-The 2.4.1 candidate adds a compact live subway layer to the existing map. Filter a line, zoom to a station, or select a train for upcoming stops. Movement follows mapped tracks only when fresh stop predictions support a bounded estimate; expired data never keeps a train moving. The map loads independently of station arrivals and reuses a bounded pool of lightweight train models. Review and deployment status are recorded in [the compact map notes](docs/COMPACT_LIVE_MAP.md).
+The 2.4.1 release adds a compact live subway layer to the existing map. Filter a line, zoom to a station, or select a train for upcoming stops. Movement follows mapped tracks only when fresh stop predictions support a bounded estimate; expired data never keeps a train moving. The map loads independently of station arrivals and reuses a bounded pool of lightweight train models. Review and deployment status are recorded in [the compact map notes](docs/COMPACT_LIVE_MAP.md).
 
 The 2.4 release connects reported railroad locations to a useful rider view: choose a live train, inspect its original 3D model, see its next predicted stops, and open a stop’s departure board. A matching station departure can lead to that train when MTA supplies a fresh location. Train details retain the service date and start time, so repeated trip IDs cannot silently join the wrong journey. Slow requests now have bounded cancellation and recovery. The NYC mark, readable station boards and existing subway planner remain part of the experience.
 
@@ -140,7 +140,7 @@ Rail station IDs are listed in `public/rail-data.json` and are scoped to their r
 
 Development continues in [AngelV-26/streetcode-nyc](https://github.com/AngelV-26/streetcode-nyc), a fork of the original group repository. Keep changes on a review branch, run the tests and production build, then merge the reviewed changes into `main`. Hostinger is connected to this fork, so pushes to its configured `main` branch trigger a build. A commit or upload alone does not prove that deployment succeeded.
 
-The migration restored the complete 2.4 source, verified it on the existing staging site and then deployed the same source tree to the existing public app. Follow [GITHUB_HOSTINGER_SYNC.md](docs/GITHUB_HOSTINGER_SYNC.md) for the recorded builds and verification receipts. The [ZIP update guide](docs/UPDATE_2_4.md) remains useful for file placement and manual recovery; check its dated context before using older repository settings.
+The earlier migration restored the complete 2.4 source and connected the existing public app to the maintained fork. [GITHUB_HOSTINGER_SYNC.md](docs/GITHUB_HOSTINGER_SYNC.md) retains that January 1 history. The January 2 update promoted the reviewed compact map through PR #3; use [PRODUCTION_2_4_1.md](docs/PRODUCTION_2_4_1.md) for its production checks, preserved backup and rollback procedure. The [ZIP update guide](docs/UPDATE_2_4.md) remains useful for file placement and manual recovery; check its dated context before using older repository settings.
 
 | Hostinger setting | Value |
 | --- | --- |

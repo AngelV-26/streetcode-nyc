@@ -4,12 +4,12 @@
   "baseCommit": "612981609e657a569a2d3a5eb1c0e24b31981f56",
   "sourceRepository": "AngelV-26/streetcode-nyc",
   "originalRepository": "AMV9978/streetcode-nyc",
-  "sourceBranch": "feature/compact-live-map",
-  "synchronizationStatus": "candidate-branch",
-  "deployed": false,
-  "deploymentId": null,
+  "sourceBranch": "main",
+  "synchronizationStatus": "complete",
+  "deployed": true,
+  "deploymentId": "01a2d7cf-e48c-70ac-8939-7ff55fa436c1",
   "intendedProductionUrl": "https://streetcodenyc.angelovasquez.net/",
-  "releaseStatus": "isolated-preview-desktop-reviewed",
+  "releaseStatus": "production-verified",
   "validation": {
     "testsPassed": 174,
     "productionBuild": "passed",
@@ -23,14 +23,20 @@
     "backgroundPush": "separate branch; unchanged by this release",
     "previewSiteAndApiChecksPassed": 20,
     "previewRegionalChecksPassed": 12,
-    "finalHostedDesktopRegression": "passed"
+    "finalHostedDesktopRegression": "passed",
+    "productionSiteAndApiChecksPassed": 20,
+    "productionRegionalChecksPassed": 12,
+    "productionRegionalScope": "10 hosted endpoint checks plus 2 isolated expiry/failure checks",
+    "productionDesktopBrowser": "passed",
+    "mainGitHubActions": "passed: run 53344458268"
   },
   "notes": [
-    "This is a compact map update on the existing 2.4 app. Production is unchanged until this release is merged and deployed.",
+    "The reviewed compact map was promoted to production after preserving the 2.4.0 source branch and completing a Hostinger account backup. See the production receipt and docs/PRODUCTION_2_4_1.md.",
     "Subway vehicle positions are estimated from fresh stop data; movement is bounded by arrival and freshness deadlines. Railroad positions remain reported coordinates.",
     "Three actual desktop screenshot/refinement rounds plus a final hosted regression passed. Physical iPhone/iPad touch and hardware performance remain unverified.",
     "Historical release validation below does not apply to this release.",
-    "Checksums cover the release files listed; the manifest excludes itself. Original repository files outside this release are preserved."
+    "Checksums cover the release files listed; the manifest excludes itself. Original repository files outside this release are preserved.",
+    "Deployment fields record the first verified 2.4.1 build; subsequent documentation-only Git commits may produce a newer build with identical application source."
   ],
   "historicalRelease": {
     "version": "2.4.0",
@@ -104,6 +110,10 @@
       "sha256": "88bf07dc43279069cc1faf2f195d3ac9dadae808b6491936ae0e73a4fcad357f"
     },
     {
+      "path": ".hostinger/site.json",
+      "sha256": "5b8153d58c1d0d3fd1e83c6445bb368111efb352fabafe223eeb9e68442c4ccd"
+    },
+    {
       "path": ".htaccess",
       "sha256": "bfe3b44fd196284f2125cb3bf0f11d0a6b486e2ddbbcd51eb007c9e666bb6dd5"
     },
@@ -113,11 +123,11 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "c15dc17385efcc94a47d952240c605f955c0640bc9efa313e274ff68905f8256"
+      "sha256": "1490d75950971fee4d57f6bc9fef6e1db56a0090de0212f8f7d0aa3a3de1464b"
     },
     {
       "path": "README.md",
-      "sha256": "176d89fcab0fff2ea6f79a3d666b953b3152360eed7b78c0f37c1d2e52b45c41"
+      "sha256": "a65ca6df97583225ff6362978c1b575d5f1d9a2c1f9ec9acf55deadf8d7d3200"
     },
     {
       "path": "START_HERE.md",
@@ -281,7 +291,7 @@
     },
     {
       "path": "docs/COMPACT_LIVE_MAP.md",
-      "sha256": "3dd096af8a898a2124add28eb1a0ad83adb15ca8643e7441687ce18f17969b16"
+      "sha256": "40a9ff0ce45365b5eef8c7749a59717009ffc364911358b2b225c76632c62583"
     },
     {
       "path": "docs/DESIGN_DIRECTION.md",
@@ -294,6 +304,10 @@
     {
       "path": "docs/MAP_UPDATE.md",
       "sha256": "e20ef0dc955797b97583d4aeb12ec0c07632bdb4bd1bfe20fe5dbe7ef28330c2"
+    },
+    {
+      "path": "docs/PRODUCTION_2_4_1.md",
+      "sha256": "d39edc8ba02d93dda6818910ab48d09cd90c834a6840045fb2b2684821bf0112"
     },
     {
       "path": "docs/REGIONAL_RELEASE.md",
@@ -469,7 +483,7 @@
     },
     {
       "path": "docs/verification/2.4.1-compact-map.json",
-      "sha256": "f21505667b9e049757a1165abd100dd68509af8ea0f513fce400bcd120a2de89"
+      "sha256": "8dc7df1629e661b1b87f6e3cc7e480dd3ca521c24699b8004f4b36e6330f3c8b"
     },
     {
       "path": "docs/verification/2.4.1-geometry.json",
@@ -514,6 +528,30 @@
     {
       "path": "docs/verification/2.4.1-preview-tests.txt",
       "sha256": "f1343cecc8c684e40a3c8cbbf6dbbb027758036b891e3d696562ffbc23e8ff83"
+    },
+    {
+      "path": "docs/verification/2.4.1-production-baseline.json",
+      "sha256": "2a29d6e8cd29d158608efb466aa0955136c044b5db22119300a4d9409c171da9"
+    },
+    {
+      "path": "docs/verification/2.4.1-production-deployment.json",
+      "sha256": "2303430709682f13e52b2610600fc03f1cc9d1a690e87deaf8c4c4569a33079f"
+    },
+    {
+      "path": "docs/verification/2.4.1-production-http.json",
+      "sha256": "5fcf88e89a8b04e74707e46fac34bed7ee86b2f42d46427a6b71352a5b1f96a9"
+    },
+    {
+      "path": "docs/verification/2.4.1-production-http.txt",
+      "sha256": "ef44c641f4bd4e01fcf53440b4b0fe0c93796a16df826aabc61ba8ebc631b2bd"
+    },
+    {
+      "path": "docs/verification/2.4.1-production-regional.json",
+      "sha256": "9523cb4d60699d1b3dea1ec0f59f297caf4f276889801fb9eaf780be0041ea4d"
+    },
+    {
+      "path": "docs/verification/2.4.1-production-regional.txt",
+      "sha256": "d812fce9198e7a42425f685a3ccea61ac911afa166b5243e922741a80c480a00"
     },
     {
       "path": "docs/verification/2.4.1-tests.txt",
@@ -913,7 +951,7 @@
     "branch": "feature/compact-live-map",
     "initialBuild": "01a2d7a9-dc53-7818-9bd7-49e4a4ffed67",
     "initialCommit": "0c0370e8ab6b824c16fa9124d36160ae81489c4a",
-    "productionUnchanged": true
+    "productionUnchangedDuringPreview": true
   },
   "previewUrl": "https://rhythmic-magenta-lobster-06.hostingersite.com/",
   "previewTestedCodeDeployment": {
@@ -922,5 +960,13 @@
     "completedAt": "2027-01-02T18:58:20Z",
     "repository": "AngelV-26/streetcode-nyc",
     "branch": "feature/compact-live-map"
-  }
+  },
+  "githubUpdated": true,
+  "deploymentUrl": "https://streetcodenyc.angelovasquez.net/",
+  "deploymentSource": "git",
+  "gitAutoDeploymentEnabled": true,
+  "deploymentCompletedAt": "2027-01-02T19:11:37Z",
+  "deploymentRecordScope": "first-verified-2.4.1-production-build",
+  "productionReceipt": "docs/verification/2.4.1-production-deployment.json",
+  "backupSourceBranch": "backup/production-2.4.0-2027-01-02"
 }

@@ -1,0 +1,21 @@
+PASS {"path":"/commutes","passed":true,"status":200,"seconds":3.445,"appContent":true}
+PASS {"path":"/subway","passed":true,"status":200,"seconds":3.448,"appContent":true}
+PASS {"path":"/","passed":true,"status":200,"seconds":3.46,"appContent":true}
+PASS {"path":"/release.json","passed":true,"status":200,"seconds":0.113,"version":"2.4.1"}
+PASS {"path":"/api/commutes/config","passed":true,"status":200,"seconds":0.173,"backgroundServiceAvailable":false,"monitorRunning":false}
+PASS {"path":"/api/arrivals?feed=numbered","passed":true,"status":200,"seconds":0.17,"predictions":2922,"sourceTimestamp":1798917111,"stale":false}
+PASS {"path":"/api/arrivals?feed=ace","passed":true,"status":200,"seconds":0.243,"predictions":947,"sourceTimestamp":1798917110,"stale":false}
+PASS {"path":"/api/arrivals?feed=bdfm","passed":true,"status":200,"seconds":0.316,"predictions":1046,"sourceTimestamp":1798917113,"stale":false}
+PASS {"path":"/api/arrivals?feed=g","passed":true,"status":200,"seconds":0.117,"predictions":309,"sourceTimestamp":1798917105,"stale":false}
+PASS {"path":"/api/arrivals?feed=jz","passed":true,"status":200,"seconds":0.116,"predictions":438,"sourceTimestamp":1798917106,"stale":false}
+PASS {"path":"/api/arrivals?feed=l","passed":true,"status":200,"seconds":0.163,"predictions":546,"sourceTimestamp":1798917107,"stale":false}
+PASS {"path":"/api/arrivals?feed=nqrw","passed":true,"status":200,"seconds":0.175,"predictions":1300,"sourceTimestamp":1798917109,"stale":false}
+PASS {"path":"/api/arrivals?feed=si","passed":true,"status":200,"seconds":0.118,"predictions":78,"sourceTimestamp":1798917108,"stale":false}
+PASS {"path":"/api/alerts?format=json","passed":true,"status":200,"seconds":0.361,"advisories":192,"sourceTimestamp":1798916691,"fallback":false}
+PASS {"path":"/api/alerts?format=protobuf","passed":true,"status":200,"seconds":0.318,"advisories":192,"sourceTimestamp":1798916691,"fallback":false}
+PASS {"path":"/api/journey?from=L03&to=L01&readyIn=3","passed":true,"status":200,"seconds":0.126,"found":true,"feedsChecked":8,"legs":1,"missingFeeds":[]}
+PASS {"path":"/api/journey?from=127&to=235&readyIn=3&scope=complex","passed":true,"status":200,"seconds":0.12,"found":true,"options":1}
+PASS {"path":"/api/arrivals?feed=l&stop=L03","passed":true,"status":200,"seconds":0.111,"predictions":22}
+PASS {"path":"/api/arrivals?feed=invalid","passed":true,"status":400,"seconds":0.11,"invalidInputRejected":true}
+PASS {"path":"/api/journey?from=invalid&to=L01","passed":true,"status":400,"seconds":0.111,"invalidInputRejected":true}
+{"passed":20,"total":20,"output":"/tmp/streetcode-production-release-http.json"}

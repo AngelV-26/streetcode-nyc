@@ -1,0 +1,186 @@
+{
+  "startedAt": "2027-01-02T19:11:51.878Z",
+  "checkedAt": "2027-01-02T19:11:58.307Z",
+  "base": "https://streetcodenyc.angelovasquez.net",
+  "scope": "Read-only HTTP site/API checks. No user records or notification settings changed.",
+  "expectedVersion": "2.4.1",
+  "passed": 20,
+  "total": 20,
+  "results": [
+    {
+      "path": "/commutes",
+      "passed": true,
+      "status": 200,
+      "seconds": 3.445,
+      "appContent": true
+    },
+    {
+      "path": "/subway",
+      "passed": true,
+      "status": 200,
+      "seconds": 3.448,
+      "appContent": true
+    },
+    {
+      "path": "/",
+      "passed": true,
+      "status": 200,
+      "seconds": 3.46,
+      "appContent": true
+    },
+    {
+      "path": "/release.json",
+      "passed": true,
+      "status": 200,
+      "seconds": 0.113,
+      "version": "2.4.1"
+    },
+    {
+      "path": "/api/commutes/config",
+      "passed": true,
+      "status": 200,
+      "seconds": 0.173,
+      "backgroundServiceAvailable": false,
+      "monitorRunning": false
+    },
+    {
+      "path": "/api/arrivals?feed=numbered",
+      "passed": true,
+      "status": 200,
+      "seconds": 0.17,
+      "predictions": 2922,
+      "sourceTimestamp": 1798917111,
+      "stale": false
+    },
+    {
+      "path": "/api/arrivals?feed=ace",
+      "passed": true,
+      "status": 200,
+      "seconds": 0.243,
+      "predictions": 947,
+      "sourceTimestamp": 1798917110,
+      "stale": false
+    },
+    {
+      "path": "/api/arrivals?feed=bdfm",
+      "passed": true,
+      "status": 200,
+      "seconds": 0.316,
+      "predictions": 1046,
+      "sourceTimestamp": 1798917113,
+      "stale": false
+    },
+    {
+      "path": "/api/arrivals?feed=g",
+      "passed": true,
+      "status": 200,
+      "seconds": 0.117,
+      "predictions": 309,
+      "sourceTimestamp": 1798917105,
+      "stale": false
+    },
+    {
+      "path": "/api/arrivals?feed=jz",
+      "passed": true,
+      "status": 200,
+      "seconds": 0.116,
+      "predictions": 438,
+      "sourceTimestamp": 1798917106,
+      "stale": false
+    },
+    {
+      "path": "/api/arrivals?feed=l",
+      "passed": true,
+      "status": 200,
+      "seconds": 0.163,
+      "predictions": 546,
+      "sourceTimestamp": 1798917107,
+      "stale": false
+    },
+    {
+      "path": "/api/arrivals?feed=nqrw",
+      "passed": true,
+      "status": 200,
+      "seconds": 0.175,
+      "predictions": 1300,
+      "sourceTimestamp": 1798917109,
+      "stale": false
+    },
+    {
+      "path": "/api/arrivals?feed=si",
+      "passed": true,
+      "status": 200,
+      "seconds": 0.118,
+      "predictions": 78,
+      "sourceTimestamp": 1798917108,
+      "stale": false
+    },
+    {
+      "path": "/api/alerts?format=json",
+      "passed": true,
+      "status": 200,
+      "seconds": 0.361,
+      "advisories": 192,
+      "sourceTimestamp": 1798916691,
+      "fallback": false
+    },
+    {
+      "path": "/api/alerts?format=protobuf",
+      "passed": true,
+      "status": 200,
+      "seconds": 0.318,
+      "advisories": 192,
+      "sourceTimestamp": 1798916691,
+      "fallback": false
+    },
+    {
+      "path": "/api/journey?from=L03&to=L01&readyIn=3",
+      "passed": true,
+      "status": 200,
+      "seconds": 0.126,
+      "found": true,
+      "feedsChecked": 8,
+      "legs": 1,
+      "missingFeeds": []
+    },
+    {
+      "path": "/api/journey?from=127&to=235&readyIn=3&scope=complex",
+      "passed": true,
+      "status": 200,
+      "seconds": 0.12,
+      "found": true,
+      "options": 1
+    },
+    {
+      "path": "/api/arrivals?feed=l&stop=L03",
+      "passed": true,
+      "status": 200,
+      "seconds": 0.111,
+      "predictions": 22
+    },
+    {
+      "path": "/api/arrivals?feed=invalid",
+      "passed": true,
+      "status": 400,
+      "seconds": 0.11,
+      "invalidInputRejected": true
+    },
+    {
+      "path": "/api/journey?from=invalid&to=L01",
+      "passed": true,
+      "status": 400,
+      "seconds": 0.111,
+      "invalidInputRejected": true
+    }
+  ],
+  "limitations": [
+    "HTTP checks do not validate WebGL visuals, physical touch gestures or hardware frame rate.",
+    "Live feed and route availability are transient observations."
+  ],
+  "deployment": {
+    "buildId": "01a2d7cf-e48c-70ac-8939-7ff55fa436c1",
+    "sourceCommit": "318fec8c26a043153071c8e08fee27c776716129",
+    "completedAt": "2027-01-02T19:11:37Z",
+    "source": "Hostinger connector confirmation from parent agent"
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "checkedAt": "2027-01-02T19:12:14.091682+00:00",
+  "base": "https://streetcodenyc.angelovasquez.net",
+  "deployment": {
+    "buildId": "01a2d7cf-e48c-70ac-8939-7ff55fa436c1",
+    "sourceCommit": "318fec8c26a043153071c8e08fee27c776716129",
+    "completedAt": "2027-01-02T19:11:37Z",
+    "source": "Hostinger connector confirmation from parent agent"
+  },
+  "passed": 12,
+  "total": 12,
+  "scope": "10 read-only hosted endpoint checks plus 2 isolated source expiry/refresh-failure checks using official rail feed payloads; no production cache, user data or notification settings changed.",
+  "checks": [
+    {
+      "check": "official station catalogue and separate agency IDs"
+    },
+    {
+      "check": "subway departure and location contract",
+      "status": "live",
+      "departures": 15,
+      "vehicles": 0,
+      "sourceTimestamp": 1798917111
+    },
+    {
+      "check": "lirr departure and location contract",
+      "status": "live",
+      "departures": 15,
+      "vehicles": 24,
+      "sourceTimestamp": 1798917112
+    },
+    {
+      "check": "mnr departure and location contract",
+      "status": "live",
+      "departures": 23,
+      "vehicles": 29,
+      "sourceTimestamp": 1798917113
+    },
+    {
+      "check": "independent subway map validates and expires estimates",
+      "status": "live",
+      "vehicles": 199,
+      "movingEstimates": 7,
+      "routes": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "A",
+        "C",
+        "D",
+        "E",
+        "F",
+        "FS",
+        "G",
+        "H",
+        "J",
+        "L",
+        "M",
+        "N",
+        "Q",
+        "R",
+        "SI"
+      ],
+      "missingFeeds": []
+    },
+    {
+      "check": "invalid input rejected",
+      "path": "/api/rail?system=amtrak"
+    },
+    {
+      "check": "invalid input rejected",
+      "path": "/api/rail?system=mnr&station=not-a-station"
+    },
+    {
+      "check": "invalid input rejected",
+      "path": "/api/rail?system=lirr&station="
+    },
+    {
+      "check": "invalid input rejected",
+      "path": "/api/region-subway?station=nope"
+    },
+    {
+      "check": "invalid input rejected",
+      "path": "/api/region-subway?station=631&direction=E"
+    },
+    {
+      "check": "lirr recorded official payload expires safely and refresh failure hides live values"
+    },
+    {
+      "check": "mnr recorded official payload expires safely and refresh failure hides live values"
+    }
+  ],
+  "limitations": [
+    "HTTP does not establish mobile layout, touch behavior, WebGL rendering or hardware FPS.",
+    "Feed counts and trip availability are transient observations."
+  ]
+}

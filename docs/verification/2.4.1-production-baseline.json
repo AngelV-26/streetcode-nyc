@@ -1,0 +1,180 @@
+{
+  "startedAt": "2027-01-02T19:09:26.274Z",
+  "checkedAt": "2027-01-02T19:09:34.418Z",
+  "base": "https://streetcodenyc.angelovasquez.net",
+  "scope": "Read-only HTTP site/API checks. No user records or notification settings changed.",
+  "expectedVersion": "2.4.0",
+  "passed": 20,
+  "total": 20,
+  "results": [
+    {
+      "path": "/subway",
+      "passed": true,
+      "status": 200,
+      "seconds": 4.312,
+      "appContent": true
+    },
+    {
+      "path": "/",
+      "passed": true,
+      "status": 200,
+      "seconds": 4.321,
+      "appContent": true
+    },
+    {
+      "path": "/commutes",
+      "passed": true,
+      "status": 200,
+      "seconds": 4.312,
+      "appContent": true
+    },
+    {
+      "path": "/release.json",
+      "passed": true,
+      "status": 200,
+      "seconds": 0.114,
+      "version": "2.4.0"
+    },
+    {
+      "path": "/api/commutes/config",
+      "passed": true,
+      "status": 200,
+      "seconds": 0.139,
+      "backgroundServiceAvailable": false,
+      "monitorRunning": false
+    },
+    {
+      "path": "/api/arrivals?feed=numbered",
+      "passed": true,
+      "status": 200,
+      "seconds": 0.423,
+      "predictions": 2961,
+      "sourceTimestamp": 1798916967,
+      "stale": false
+    },
+    {
+      "path": "/api/arrivals?feed=ace",
+      "passed": true,
+      "status": 200,
+      "seconds": 0.216,
+      "predictions": 957,
+      "sourceTimestamp": 1798916971,
+      "stale": false
+    },
+    {
+      "path": "/api/arrivals?feed=bdfm",
+      "passed": true,
+      "status": 200,
+      "seconds": 0.265,
+      "predictions": 1052,
+      "sourceTimestamp": 1798916970,
+      "stale": false
+    },
+    {
+      "path": "/api/arrivals?feed=g",
+      "passed": true,
+      "status": 200,
+      "seconds": 0.161,
+      "predictions": 311,
+      "sourceTimestamp": 1798916970,
+      "stale": false
+    },
+    {
+      "path": "/api/arrivals?feed=jz",
+      "passed": true,
+      "status": 200,
+      "seconds": 0.172,
+      "predictions": 440,
+      "sourceTimestamp": 1798916970,
+      "stale": false
+    },
+    {
+      "path": "/api/arrivals?feed=l",
+      "passed": true,
+      "status": 200,
+      "seconds": 0.215,
+      "predictions": 572,
+      "sourceTimestamp": 1798916967,
+      "stale": false
+    },
+    {
+      "path": "/api/arrivals?feed=nqrw",
+      "passed": true,
+      "status": 200,
+      "seconds": 0.297,
+      "predictions": 1299,
+      "sourceTimestamp": 1798916971,
+      "stale": false
+    },
+    {
+      "path": "/api/arrivals?feed=si",
+      "passed": true,
+      "status": 200,
+      "seconds": 0.197,
+      "predictions": 79,
+      "sourceTimestamp": 1798916972,
+      "stale": false
+    },
+    {
+      "path": "/api/alerts?format=json",
+      "passed": true,
+      "status": 200,
+      "seconds": 0.47,
+      "advisories": 192,
+      "sourceTimestamp": 1798916691,
+      "fallback": false
+    },
+    {
+      "path": "/api/alerts?format=protobuf",
+      "passed": true,
+      "status": 200,
+      "seconds": 0.334,
+      "advisories": 192,
+      "sourceTimestamp": 1798916691,
+      "fallback": false
+    },
+    {
+      "path": "/api/journey?from=L03&to=L01&readyIn=3",
+      "passed": true,
+      "status": 200,
+      "seconds": 0.131,
+      "found": true,
+      "feedsChecked": 8,
+      "legs": 1,
+      "missingFeeds": []
+    },
+    {
+      "path": "/api/journey?from=127&to=235&readyIn=3&scope=complex",
+      "passed": true,
+      "status": 200,
+      "seconds": 0.128,
+      "found": true,
+      "options": 1
+    },
+    {
+      "path": "/api/arrivals?feed=l&stop=L03",
+      "passed": true,
+      "status": 200,
+      "seconds": 0.119,
+      "predictions": 23
+    },
+    {
+      "path": "/api/arrivals?feed=invalid",
+      "passed": true,
+      "status": 400,
+      "seconds": 0.323,
+      "invalidInputRejected": true
+    },
+    {
+      "path": "/api/journey?from=invalid&to=L01",
+      "passed": true,
+      "status": 400,
+      "seconds": 0.116,
+      "invalidInputRejected": true
+    }
+  ],
+  "limitations": [
+    "HTTP checks do not validate WebGL visuals, physical touch gestures or hardware frame rate.",
+    "Live feed and route availability are transient observations."
+  ]
+}
