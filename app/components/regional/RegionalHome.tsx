@@ -325,13 +325,19 @@ export default function RegionalHome() {
     board?.sourceTimestamp && now
       ? Math.max(0, Math.floor(now / 1000) - board.sourceTimestamp)
       : null;
-  const fresh =
+  const boardMatchesSelection =
     !!board &&
     board.system === system &&
     board.stationId === selected &&
-    (system !== "subway" || board.direction === direction) &&
+    (system !== "subway" || board.direction === direction);
+  // Selection changes render before the request effect sets busy. A missing
+  // response is still loading, not evidence of a stale MTA feed. Paused and
+  // failed requests retain their manual refresh path instead of a spinner.
+  const awaitingFirstBoard = online && !error && !boardMatchesSelection && (busy || !updatesPaused);
+  const fresh =
+    boardMatchesSelection &&
     !error &&
-    (board.status === "live" || board.status === "partial") &&
+    (board!.status === "live" || board!.status === "partial") &&
     age !== null &&
     age <= (system === "subway" ? 90 : 120) &&
     board!.sourceTimestamp! <= now / 1000 + 30;
@@ -561,6 +567,7 @@ export default function RegionalHome() {
     setShowAll(false);
     setFollowing(null);
     setBoard(null);
+    setError("");
     setResetToken((t) => t + 1);
     const list =
       next === "subway" ? subway : catalog?.systems[next]?.stations || [];
@@ -1126,7 +1133,7 @@ export default function RegionalHome() {
                     aria-pressed={direction === "N"}
                     onClick={() => {
                       setDirection("N");
-                      if (direction !== "N") setBoard(null);
+                      if (direction !== "N") { setBoard(null); setError(""); }
                     }}
                   >
                     Northbound
@@ -1135,7 +1142,7 @@ export default function RegionalHome() {
                     aria-pressed={direction === "S"}
                     onClick={() => {
                       setDirection("S");
-                      if (direction !== "S") setBoard(null);
+                      if (direction !== "S") { setBoard(null); setError(""); }
                     }}
                   >
                     Southbound
@@ -1152,7 +1159,7 @@ export default function RegionalHome() {
                 <span>TRAIN / DESTINATION</span>
                 <span>IN</span>
               </div>
-              <div className={styles.departures} aria-busy={busy}>
+              <div className={styles.departures} aria-busy={online && (busy || awaitingFirstBoard)}>
                 {departures.map((d, i) => (
                   <div
                     className={styles.departure}
@@ -1233,7 +1240,7 @@ export default function RegionalHome() {
                 ))}
                 {!departures.length && (
                   <div className={styles.emptyBoard}>
-                    {busy && !board && online ? (
+                    {awaitingFirstBoard ? (
                       <>
                         <span className={styles.boardLoader} />
                         <strong>Checking your next trains…</strong>
@@ -1245,6 +1252,10 @@ export default function RegionalHome() {
                         <strong>
                           {!online
                             ? "You’re offline."
+                            : error
+                              ? "We couldn’t reach MTA predictions."
+                            : updatesPaused && !boardMatchesSelection
+                              ? "Updates are paused."
                             : fresh
                               ? "No upcoming predictions."
                               : "Let’s check again in a moment."}
@@ -1252,6 +1263,10 @@ export default function RegionalHome() {
                         <p>
                           {!online
                             ? "Reconnect to see current departures."
+                            : error
+                              ? "Your station is still selected. Try checking departures again in a moment."
+                            : updatesPaused && !boardMatchesSelection
+                              ? "Resume updates or check departures when you’re ready."
                             : fresh
                               ? "There may be no service in this prediction window. Check the official timetable before traveling."
                               : "The MTA feed isn’t fresh enough to show a reliable countdown. Your station is still selected."}
@@ -1295,6 +1310,8 @@ export default function RegionalHome() {
                 <span>
                   {!online
                     ? "Offline"
+                    : awaitingFirstBoard
+                      ? "Checking MTA predictions…"
                     : updatesPaused
                       ? "Updates paused"
                       : fresh

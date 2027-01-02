@@ -780,6 +780,9 @@ export default function RailScene(props: Props) {
       if (changed || rt.transitioning || rt.dirty) {
         try {
           if (rt.selectedStationLabel) {
+            // A full-size label masks Manhattan at borough scale. Keep its
+            // station pin and reveal the label automatically on zoom-in.
+            rt.selectedStationLabel.visible = camera.position.distanceTo(controls.target) <= 220;
             // Center the annotation and keep its screen width legible at every
             // zoom, including narrow phones. No textures rebuild while moving.
             camera.updateMatrixWorld();

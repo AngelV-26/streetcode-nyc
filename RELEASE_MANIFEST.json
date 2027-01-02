@@ -17,15 +17,17 @@
     "localHttpSmokeChecksPassed": 24,
     "liveRegionalHttpChecksPassed": 12,
     "geometryChecks": "passed",
-    "visualReviewRounds": 2,
+    "visualReviewRounds": 3,
     "physicalIOS": "not tested",
     "hardwareFPS": "not measured",
-    "backgroundPush": "separate branch; unchanged by this release"
+    "backgroundPush": "separate branch; unchanged by this release",
+    "previewSiteAndApiChecksPassed": 20,
+    "previewRegionalChecksPassed": 12
   },
   "notes": [
     "This is a compact map update on the existing 2.4 app. Production is unchanged until this release is merged and deployed.",
     "Subway vehicle positions are estimated from fresh stop data; movement is bounded by arrival and freshness deadlines. Railroad positions remain reported coordinates.",
-    "Two screenshot/refinement rounds completed; final browser regression review and physical iPhone/iPad checks remain.",
+    "Three actual desktop screenshot/refinement rounds completed; final hosted regression of two UI refinements and physical iPhone/iPad checks remain.",
     "Historical release validation below does not apply to this release.",
     "Checksums cover the release files listed; the manifest excludes itself. Original repository files outside this release are preserved."
   ],
@@ -114,7 +116,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "1e2dd88131ae7898dd354f8549ead3dd647fd319a3227e64821069684fbf063d"
+      "sha256": "6579f11a7d4e92265afdf045d13621fb8559bf5f547dc7df2abde9bf46656a3c"
     },
     {
       "path": "START_HERE.md",
@@ -202,11 +204,11 @@
     },
     {
       "path": "app/components/regional/RailScene.tsx",
-      "sha256": "6e80c75231b7743dd035bbd39108707b50728ea3d5a7f425100d8394ec6ab85f"
+      "sha256": "c1d252de6cdf94b039bae78e140bc7112d15b939ecf0f6f75c4596acbb42059d"
     },
     {
       "path": "app/components/regional/RegionalHome.tsx",
-      "sha256": "22344453a465d6d51be8e4e8e64bf6aae54a87d8059315113f5563ef75e143ec"
+      "sha256": "dff2eaea1036de95cb0a05a3c2c2f1432424fb331f13e9d400362966d3effe88"
     },
     {
       "path": "app/components/regional/regional.module.css",
@@ -278,7 +280,7 @@
     },
     {
       "path": "docs/COMPACT_LIVE_MAP.md",
-      "sha256": "404fbf4ca6f8f412d4f3bfc937e05889d403fe7fb1abfe2d1ea6e229acaae36d"
+      "sha256": "c35512e0c023670d2300d5d1836e10627fc0b5edc12a703feff5011cf63a71d2"
     },
     {
       "path": "docs/DESIGN_DIRECTION.md",
@@ -466,7 +468,7 @@
     },
     {
       "path": "docs/verification/2.4.1-compact-map.json",
-      "sha256": "250276139b72c9a641c5c3541424aaab59f03e0ccb2f9ec0ef387d37b7e0d774"
+      "sha256": "31f2f27e01db65f770d2deab547dfcb2b58fad23063bad33835a18bad0eac02a"
     },
     {
       "path": "docs/verification/2.4.1-geometry.json",
@@ -482,7 +484,11 @@
     },
     {
       "path": "docs/verification/2.4.1-preview-build.txt",
-      "sha256": "78205da0125d313a18eccc39df30f72cb643d1d0fb880ad78daf866b037113e5"
+      "sha256": "6e2e95f442a8a4b1867b07be019700a959dc12b0fec64966aa374d5768d3e8eb"
+    },
+    {
+      "path": "docs/verification/2.4.1-preview-http-final.json",
+      "sha256": "d58d18d01a834393e06837245b6c7a79b042f41852418f8ce93dd1782143a9ea"
     },
     {
       "path": "docs/verification/2.4.1-preview-http.json",
@@ -493,16 +499,20 @@
       "sha256": "0ee2cf836b22c59453f3eea7f4c8ba3666547aa1365b6cafc38ede23d61494c9"
     },
     {
+      "path": "docs/verification/2.4.1-preview-regional-final.txt",
+      "sha256": "e1a837d3d0322bc0e6dc4ba366cea325df37abe3575d8b26d1f2da1460551191"
+    },
+    {
       "path": "docs/verification/2.4.1-preview-regional.txt",
       "sha256": "1f245646a72aff7070ee24070fc19432abe557843e043216cef21e3c09b69d2a"
     },
     {
       "path": "docs/verification/2.4.1-preview-review.json",
-      "sha256": "047947cbb3d8ce6bb7472263837a4ef8fae7bbdb70778fb233330e550f437c98"
+      "sha256": "6fa2e3c68cefeb0899ae925c4b276ce5db0fca6503fd8d4622e351792be144a0"
     },
     {
       "path": "docs/verification/2.4.1-preview-tests.txt",
-      "sha256": "6a098582e7b83eb4a09cb5ef2c6903ebdaa2919d87ea4b5a88e0361e7a9d7cae"
+      "sha256": "f1343cecc8c684e40a3c8cbbf6dbbb027758036b891e3d696562ffbc23e8ff83"
     },
     {
       "path": "docs/verification/2.4.1-tests.txt",
@@ -903,5 +913,6 @@
     "initialBuild": "01a2d7a9-dc53-7818-9bd7-49e4a4ffed67",
     "initialCommit": "0c0370e8ab6b824c16fa9124d36160ae81489c4a",
     "productionUnchanged": true
-  }
+  },
+  "previewUrl": "https://rhythmic-magenta-lobster-06.hostingersite.com/"
 }
